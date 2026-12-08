@@ -24,7 +24,6 @@ import {
   fileChanges,
   filesChanged,
   isCommand,
-  outputFor,
   patchText,
   sessionStats,
 } from "@/lib/changes";
@@ -42,6 +41,7 @@ import { Button } from "@/components/ui/button";
 import { revealOnPhone } from "./page-parts";
 import { SessionSearch, fetchJson } from "./session-search";
 import { clock } from "./overview";
+import { ChangeLines, StepDetail } from "./step-view";
 import { VerdictBadge } from "./verdict";
 
 /** The session on show: picked from the list, or opened from a search result or a link at one of its events. */
@@ -608,35 +608,7 @@ function Diff({
               <span className="text-diff-del-fg">−{item.removed}</span>
               <VerdictBadge status={status} className="ml-auto" />
             </button>
-            <pre className="overflow-x-auto">
-              {item.lines.map((line, n) => (
-                <div
-                  key={n}
-                  className={cn(
-                    "grid grid-cols-[24px_minmax(0,1fr)] px-4 whitespace-pre",
-                    line.type === "add" && "bg-diff-add",
-                    line.type === "del" && "bg-diff-del",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "select-none",
-                      line.type === "add" && "text-diff-add-fg",
-                      line.type === "del" && "text-diff-del-fg",
-                    )}
-                    aria-hidden="true"
-                  >
-                    {line.type === "add" ? "+" : line.type === "del" ? "−" : " "}
-                  </span>
-                  <span>
-                    <span className="sr-only">
-                      {line.type === "add" ? "added: " : line.type === "del" ? "removed: " : ""}
-                    </span>
-                    {line.text || " "}
-                  </span>
-                </div>
-              ))}
-            </pre>
+            <ChangeLines lines={item.lines} />
             {status === "Guidance" && item.event.reason && (
               <p className="mx-4 my-1.5 rounded-md border border-verdict-guide/40 bg-verdict-guide-soft px-3 py-2 font-sans text-xs">
                 <b>Guidance{item.event.ruleId ? ` · ${item.event.ruleId}` : ""}:</b> {item.event.reason}
@@ -779,9 +751,6 @@ function Inspector({
   onSelect: (event: DashboardEvent) => void;
 }) {
   const status = step ? eventStatus(step) : "";
-  const result = step && step.hookEventName === "PreToolUse" ? outputFor(step, events) : undefined;
-  const output = step?.hookEventName === "PostToolUse" ? step.toolOutput : result?.toolOutput;
-  const blob = step && "sequenceNum" in step ? blobNote(step as PublicEvent) : null;
   return (
     <aside
       className="flex min-h-0 flex-col border-t bg-sidebar xl:overflow-y-auto xl:border-t-0 xl:border-l"
@@ -815,9 +784,13 @@ function Inspector({
           <div className="border-b p-4">
             <span className="text-[10.5px] tracking-[0.08em] text-faint uppercase">Selected step</span>
             <div className="mt-1 flex items-start gap-2">
-              <span className="min-w-0 font-semibold break-all">
-                {step.toolName ?? step.hookEventName}{" "}
-                <span className="font-mono text-xs font-normal">{step.toolName ? eventTarget(step) : ""}</span>
+              <span className="min-w-0 font-semibold break-all" data-testid="step-title">
+                {step.hookEventName === "PreToolUse" || step.hookEventName === "PostToolUse"
+                  ? step.toolName
+                  : timelineChip(step).label}{" "}
+                <span className="font-mono text-xs font-normal">
+                  {step.hookEventName === "PreToolUse" || step.hookEventName === "PostToolUse" ? eventTarget(step) : ""}
+                </span>
               </span>
               {timelineChip(step).tone === "status" && <VerdictBadge status={status} className="ml-auto" />}
             </div>
@@ -850,37 +823,9 @@ function Inspector({
               </p>
             </div>
           )}
-          <Block label="Input" value={step.toolInput} empty="No input recorded." />
-          <Block
-            label="Output"
-            value={output}
-            empty={
-              blob ??
-              (step.hookEventName === "PreToolUse" && eventStatus(step) === "Blocked"
-                ? "None: the call was blocked, so it never ran."
-                : "No output recorded for this call yet.")
-            }
-          />
+          <StepDetail step={step} events={events} />
         </>
       )}
     </aside>
-  );
-}
-
-function Block({ label, value, empty }: { label: string; value: unknown; empty: string }) {
-  const testId = `step-${label.toLowerCase()}`;
-  const text =
-    value === undefined || value === null ? null : typeof value === "string" ? value : JSON.stringify(value, null, 2);
-  return (
-    <div className="border-b p-4" data-testid={testId}>
-      <h3 className="mb-1.5 text-[10.5px] tracking-[0.08em] text-faint uppercase">{label}</h3>
-      {text === null ? (
-        <p className="text-xs text-muted-foreground">{empty}</p>
-      ) : (
-        <pre className="max-h-80 overflow-auto rounded-md border bg-background p-2.5 font-mono text-[11.5px] leading-relaxed break-words whitespace-pre-wrap">
-          {text}
-        </pre>
-      )}
-    </div>
   );
 }

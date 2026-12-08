@@ -103,7 +103,7 @@ function patchChanges(event: DashboardEvent, patch: string): FileChange[] {
 }
 
 /** The changes one call asked for; empty for a call that is not a file edit. */
-function callChanges(event: DashboardEvent): FileChange[] {
+export function callChanges(event: DashboardEvent): FileChange[] {
   const input = event.toolInput as Record<string, unknown> | string | undefined;
   const patch = findPatch(input);
   if (patch) return patchChanges(event, patch);

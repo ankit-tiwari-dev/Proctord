@@ -12,6 +12,7 @@ export default class SessionsPage extends BasePage {
   readonly modifiedFiles: Locator;
   readonly diff: Locator;
   readonly stepInput: Locator;
+  readonly stepTitle: Locator;
   readonly stepOutput: Locator;
   readonly searchButton: Locator;
   readonly results: Locator;
@@ -28,6 +29,7 @@ export default class SessionsPage extends BasePage {
     this.modifiedFiles = this.detail.getByTestId("modified-files");
     this.diff = this.detail.getByTestId("diff");
     this.stepInput = this.detail.getByTestId("step-input");
+    this.stepTitle = page.getByTestId("step-title");
     this.stepOutput = this.detail.getByTestId("step-output");
     this.searchButton = page.getByTestId("search-submit");
     this.results = page.getByTestId("search-results");

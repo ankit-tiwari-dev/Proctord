@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { snapshotLoaded } from "./page-parts";
+import { StepDetail } from "./step-view";
 import { VerdictBadge } from "./verdict";
 
 const SETUP_COMMAND = "proctord init --agent all";
@@ -366,6 +367,7 @@ export default function Overview({ snapshot, connected, backendReachable, checke
         event={selected}
         onClose={() => setSelected(null)}
         fallbackFocus={() => searchRef.current?.focus()}
+        events={snapshot.events}
       />
     </div>
   );
@@ -808,10 +810,13 @@ export function EventDetail({
   event,
   onClose,
   fallbackFocus,
+  events,
 }: {
   event: DashboardEvent | null;
   onClose: () => void;
   fallbackFocus: () => void;
+  /** Events to find the call's result in; without them only the event itself is shown. */
+  events?: DashboardEvent[];
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -895,24 +900,13 @@ export function EventDetail({
                 {event.latencyMs === undefined ? "not recorded" : formatMs(event.latencyMs)}
               </dd>
             </dl>
-            <Payload label="Tool input" value={event.toolInput} />
-            <Payload label="Tool output" value={event.toolOutput} />
+            <div className="-mx-6 border-t">
+              <StepDetail step={event} events={events ?? [event]} />
+            </div>
           </div>
         </div>
       )}
     </dialog>
-  );
-}
-
-function Payload({ label, value }: { label: string; value: unknown }) {
-  if (value === undefined || value === null) return null;
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</div>
-      <pre className="max-h-80 overflow-auto rounded-lg border bg-muted/40 p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap">
-        {typeof value === "string" ? value : JSON.stringify(value, null, 2)}
-      </pre>
-    </div>
   );
 }
 

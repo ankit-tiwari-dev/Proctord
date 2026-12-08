@@ -19,8 +19,21 @@ test.describe("file changes in a session", { tag: ["@regression", "@sessions"] }
   test("picking a step shows what the agent sent and what came back", async ({ allPages }) => {
     const { sessionsPage } = allPages;
     await sessionsPage.detailTimeline.row("src/billing.ts").first().click();
-    await expect(sessionsPage.stepInput).toContainText('"file_path": "src/billing.ts"');
+    await expect(sessionsPage.stepInput).toContainText("src/billing.ts");
+    await expect(sessionsPage.stepOutput).toContainText("assertPositive(amount);");
     await expect(sessionsPage.stepOutput).toContainText("The file src/billing.ts has been updated.");
+  });
+
+  test("a prompt shows the developer's words, and a command its line and what it printed", async ({ allPages }) => {
+    const { sessionsPage } = allPages;
+    await sessionsPage.detailTimeline.row("Prompt").click();
+    // regression: a prompt row titled itself with the tool name the seeder gave it, "Bash".
+    await expect(sessionsPage.stepTitle).toHaveText(/^Prompt/);
+    await expect(sessionsPage.stepInput).toContainText("Make charge() take the customer explicitly");
+    await sessionsPage.detailTimeline.row("npm test").first().click();
+    await expect(sessionsPage.stepInput).toContainText("npm test");
+    await expect(sessionsPage.stepOutput).toContainText("exit code 0");
+    await expect(sessionsPage.stepOutput).toContainText("ℹ pass 14");
   });
 
   test("a blocked call says it never ran", async ({ allPages }) => {
