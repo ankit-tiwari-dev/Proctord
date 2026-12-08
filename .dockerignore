@@ -7,7 +7,7 @@
 **/*.log
 **/.env
 **/.env.*
-**/.ctrlplane
+**/.proctord
 **/*.db
 **/*.db-wal
 **/*.db-shm

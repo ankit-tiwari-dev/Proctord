@@ -84,10 +84,10 @@ export default function Rules({
             Rules live in the CLI, so this page shows what they did and the CLI changes them. Run these from the project
             folder.
           </p>
-          <CommandLine label="See every rule" command="ctrlplane policies list" onCopy={onCopy} />
+          <CommandLine label="See every rule" command="proctord policies list" onCopy={onCopy} />
           <CommandLine
             label="Try a command"
-            command='ctrlplane policies test --command "git push origin main"'
+            command='proctord policies test --command "git push origin main"'
             onCopy={onCopy}
           />
         </section>

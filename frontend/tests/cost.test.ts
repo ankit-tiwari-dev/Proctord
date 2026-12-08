@@ -78,14 +78,14 @@ test("Claude Code with a transcript but no rows says Cost not recorded, or not r
   const ended = costView(session(), true);
   assert.deepEqual([ended.kind, ended.text, ended.help], ["not-recorded", "Cost not recorded", COST_HELP]);
   assert.equal(costView(session({ status: "active" }), true).text, "Cost not recorded yet");
-  assert.equal(COST_HELP, "Cost is recorded each time Claude Code stops, while the ctrlplane daemon is running.");
+  assert.equal(COST_HELP, "Cost is recorded each time Claude Code stops, while the proctord daemon is running.");
 });
 
 test("an old CLI says Cost not recorded: update the CLI, in the list, the detail and on the Overview card", () => {
   const view = costView(session(), false);
   assert.deepEqual(
     [view.kind, view.text, view.help],
-    ["cli-too-old", "Cost not recorded: update the CLI", "Cost needs ctrlplane 0.3.0 or later."],
+    ["cli-too-old", "Cost not recorded: update the CLI", "Cost needs proctord 0.3.0 or later."],
   );
   const card = projectCostView({ usage: null, usageRecorded: false });
   assert.deepEqual([card.kind, card.text], ["cli-too-old", "Cost not recorded: update the CLI"]);

@@ -36,7 +36,7 @@ grep -rn "<name>" backend frontend scripts --include='*.ts' --include='*.tsx' --
 **Docs that now contradict the code.** For each changed behaviour, grep the docs for it:
 
 ```bash
-grep -rn "<route|flag|page name|setting>" README.md docs ISSUE.md CLAUDE.md .claude/docs .claude/skills/README.md .claude/skills/agentdock-ci .claude/skills/agentdock-docker .claude/skills/dashboard-ui
+grep -rn "<route|flag|page name|setting>" README.md docs ISSUE.md CLAUDE.md .claude/docs .claude/skills/README.md .claude/skills/proctord-ci .claude/skills/proctord-docker .claude/skills/dashboard-ui
 ```
 
 - A README line, settings row or endpoint list that no longer matches.
@@ -51,7 +51,7 @@ Leave alone the skill folders copied from other projects (listed in `.claude/ski
 Before removing anything, check both:
 
 - **Reachability:** no caller in any workspace, test, script, Dockerfile or workflow. Dynamic uses (built strings, message types in a `switch`) count as callers.
-- **Contract:** nothing outside this repo relies on it. A backend route `agentdock-cli` calls, or a column the audit reader selects, is a contract even with no caller here. When unsure, keep it and list it.
+- **Contract:** nothing outside this repo relies on it. A backend route `proctord-cli` calls, or a column the audit reader selects, is a contract even with no caller here. When unsure, keep it and list it.
 
 Drop any candidate that fails either check.
 

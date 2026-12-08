@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { request } from "node:http";
-import { AgentDockBackendServer } from "../../src/app.ts";
+import { ProctordBackendServer } from "../../src/app.ts";
 
 function status(port: number, path: string, headers: Record<string, string>): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -15,12 +15,12 @@ function status(port: number, path: string, headers: Record<string, string>): Pr
 }
 
 test("regression: tests never inherit the developer's container or dev-origin switches", async () => {
-  // A server built without injected settings reads process.env; a developer's AGENTDOCK_DEV_ORIGIN would let a
+  // A server built without injected settings reads process.env; a developer's PROCTORD_DEV_ORIGIN would let a
   // second origin through the gate in every test.
-  for (const name of ["AGENTDOCK_IN_CONTAINER", "AGENTDOCK_DEV_ORIGIN"]) {
+  for (const name of ["PROCTORD_IN_CONTAINER", "PROCTORD_DEV_ORIGIN"]) {
     assert.equal(process.env[name], undefined, name);
   }
-  const server = new AgentDockBackendServer({ port: 0 });
+  const server = new ProctordBackendServer({ port: 0 });
   const { port } = await server.start();
   try {
     assert.equal(await status(port, "/api/health", { Origin: "http://localhost:3000" }), 403);

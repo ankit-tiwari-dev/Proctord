@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { jsonEscapedText, likePattern, type SearchQuery, type TimelineQuery } from "../utils/event-query.ts";
 
 /**
- * Reads a project's `.ctrlplane/audit.db`, the file the agentdock-cli daemon writes on every hook call.
+ * Reads a project's `.proctord/audit.db`, the file the proctord-cli daemon writes on every hook call.
  * The connection is read-only: the dashboard can show the audit trail but never change it.
  * Inputs and outputs were redacted by the CLI before they were stored.
  */
@@ -22,7 +22,7 @@ export interface DashboardEvent {
   toolOutput?: unknown;
   decision?: string;
   reason?: string;
-  /** The rule that decided the call. Audit logs written before agentdock-cli stored it have none. */
+  /** The rule that decided the call. Audit logs written before proctord-cli stored it have none. */
   ruleId?: string;
   observedOnly: boolean;
   latencyMs?: number;
@@ -208,7 +208,7 @@ export class AuditReader {
 
   constructor(projectPath: string) {
     this.projectPath = projectPath;
-    this.databasePath = join(projectPath, ".ctrlplane", "audit.db");
+    this.databasePath = join(projectPath, ".proctord", "audit.db");
   }
 
   /** Opens on first use, so the backend can start before the daemon has created the file. */
@@ -267,7 +267,7 @@ export class AuditReader {
   }
 
   /**
-   * The event columns to select. `rule_id` exists only in audit logs from newer agentdock-cli versions, and the CLI
+   * The event columns to select. `rule_id` exists only in audit logs from newer proctord-cli versions, and the CLI
    * may add it while the backend runs, so it is looked up on every read. This connection is read-only and never adds it.
    */
   private eventColumns(): string {

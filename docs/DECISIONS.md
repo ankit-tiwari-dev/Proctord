@@ -4,15 +4,15 @@ Each entry: the decision, why, and what it rules out.
 
 ## D-1 · The dashboard reads the project's audit log; hooks do not send events
 
-**Decision:** the backend reads `<project>/.ctrlplane/audit.db` through a read-only SQLite connection and polls it for new rows once a second. The `agentdock-cli` hook does not post events to the backend.
+**Decision:** the backend reads `<project>/.proctord/audit.db` through a read-only SQLite connection and polls it for new rows once a second. The `proctord-cli` hook does not post events to the backend.
 
 **Why:**
 
 - No network call is added to the hook's path. A hook runs before every tool call, so a network call there adds latency, and a hook that waits on a stalled connection can fail to print its verdict. (While the daemon is stopped the hook writes the audit row itself, to a local file.)
-- The audit log is already redacted. The dashboard shows exactly what `ctrlplane audit` shows, with no second copy to drift or leak.
+- The audit log is already redacted. The dashboard shows exactly what `proctord audit` shows, with no second copy to drift or leak.
 - History survives a backend restart: the dashboard reads what was recorded while it was closed.
 
-**Rules out:** anything the audit log does not store. It records calls made while the daemon is stopped and the rule behind each decision, but only from agentdock-cli versions that do (`ISSUE.md` → I-12, I-13); older logs have neither.
+**Rules out:** anything the audit log does not store. It records calls made while the daemon is stopped and the rule behind each decision, but only from proctord-cli versions that do (`ISSUE.md` → I-12, I-13); older logs have neither.
 
 ## D-2 · Host and Origin checks instead of a per-install token
 
@@ -22,13 +22,13 @@ Each entry: the decision, why, and what it rules out.
 
 **Rules out:** using the API from another machine, and from any browser page other than the dashboard, except the one dev origin below.
 
-**Exception:** `AGENTDOCK_DEV_ORIGIN` names the Next.js dev server (only a `http://localhost:<port>` or `http://127.0.0.1:<port>` address). That origin passes the check and gets CORS headers for itself. It is off by default, because many local tools listen on port 3000.
+**Exception:** `PROCTORD_DEV_ORIGIN` names the Next.js dev server (only a `http://localhost:<port>` or `http://127.0.0.1:<port>` address). That origin passes the check and gets CORS headers for itself. It is off by default, because many local tools listen on port 3000.
 
 ## D-3 · An AI supervisor runs only when turned on
 
 **Superseded by D-15.** The model-provider stack this entry governed is removed.
 
-**Decision:** Plan & review calls an AI supervisor (Codex, Claude or an OpenAI-compatible server), to plan and to explain changes, only when one is turned on: with `ctrlplane supervisor use`, or, when no `supervisor.json` exists, by starting the backend with `AGENTDOCK_CODEX=1`. One run at a time across every provider and project. Otherwise planning uses the built-in interview and explaining says how to turn a supervisor on.
+**Decision:** Plan & review calls an AI supervisor (Codex, Claude or an OpenAI-compatible server), to plan and to explain changes, only when one is turned on: with `proctord supervisor use`, or, when no `supervisor.json` exists, by starting the backend with `PROCTORD_CODEX=1`. One run at a time across every provider and project. Otherwise planning uses the built-in interview and explaining says how to turn a supervisor on.
 
 **Why:** each run is a paid model session that reads the repository and can take minutes. A dashboard click, or a stray request, should not start one by default.
 
@@ -36,15 +36,15 @@ Each entry: the decision, why, and what it rules out.
 
 ## D-4 · In Docker, the port is published to 127.0.0.1 and the project is mounted read-only
 
-**Decision:** the image listens on `0.0.0.0` inside the container. `compose.yaml` and the README publish its port as `127.0.0.1:<port>:<port>` and mount the project as `/project:ro`. The backend accepts `AGENTDOCK_HOST` values `127.0.0.1`, `::1`, `0.0.0.0` and `::` only.
+**Decision:** the image listens on `0.0.0.0` inside the container. `compose.yaml` and the README publish its port as `127.0.0.1:<port>:<port>` and mount the project as `/project:ro`. The backend accepts `PROCTORD_HOST` values `127.0.0.1`, `::1`, `0.0.0.0` and `::` only.
 
 **Why:**
 
 - Docker forwards a published port only to a server listening on the container's network address, so `127.0.0.1` inside the container cannot be reached at all. Publishing to `127.0.0.1` on the host keeps the result the same as running without Docker: only this machine can connect. The `Host` check (D-2) stops web pages, not a client on the network, which can send any `Host` header, so it cannot stand in for the binding.
 - A read-only mount is the only one that works. The CLI writes `audit.db` in SQLite's WAL mode, where readers and the writer share a memory-mapped `-shm` file. On Docker Desktop (Windows, Docker 29.8.2) a writable bind mount made every read fail with `disk I/O error`. Read-only, SQLite reads the WAL without that shared memory, and one long-lived connection saw every new row, through a checkpoint and a 2,000-row burst. `npm run docker:smoke` checks this on every pull request.
-- Refusing other `AGENTDOCK_HOST` values keeps a typo or a network card's address from putting the dashboard on the network outside Docker.
+- Refusing other `PROCTORD_HOST` values keeps a typo or a network card's address from putting the dashboard on the network outside Docker.
 
-**Rules out:** opening the dashboard from another machine; a published port that differs from the container's port (the `Host` check expects the server's own port, so `AGENTDOCK_PORT` sets both); Codex CLI inside the image. Linux and macOS hosts were not tested by hand; CI runs the smoke test on Linux.
+**Rules out:** opening the dashboard from another machine; a published port that differs from the container's port (the `Host` check expects the server's own port, so `PROCTORD_PORT` sets both); Codex CLI inside the image. Linux and macOS hosts were not tested by hand; CI runs the smoke test on Linux.
 
 ## D-5 · The code is MIT licensed
 
@@ -74,7 +74,7 @@ Each entry: the decision, why, and what it rules out.
 
 - The old Live stream page showed the same events as the Overview, and the prompt coach scored prompts without looking at the project or its agents, so both went, the coach's endpoint with it. The product guide and the code explainer were the two halves of one job, so they share a page.
 - A completed call is the only trace an approved request leaves in the audit log. "Ran afterwards" claims only what the log shows; it does not say the developer approved it, and "No record it ran" does not say it was denied.
-- The Rules page lists the rules that acted, from the events the backend sends; the full rule list lives in agentdock-cli, which the dashboard cannot read.
+- The Rules page lists the rules that acted, from the events the backend sends; the full rule list lives in proctord-cli, which the dashboard cannot read.
 
 **Rules out:** "Approved" or "Denied" labels, and a page of every rule with on/off switches, until the CLI records the answer and can export its rules.
 
@@ -96,7 +96,7 @@ A seventh page, Settings, was added later (D-9). D-15 removed Plan & review and 
 
 **Superseded by D-15.** The model-provider stack this entry governed is removed.
 
-**Decision:** `POST /api/supervisor/settings` rewrites `$CTRLPLANE_HOME/supervisor.json` with a new provider and model. The body must be exactly `{provider, model}`; the route answers 409 when the file does not exist, 503 in Docker or when the file cannot be written, and 400 for `openai-compatible` without a saved base URL. It keeps the saved base URL and writes through a temp file and a rename. It passes the same Host, Origin and `application/json` checks as every POST (D-2) and never touches the keychain. A seventh dashboard page, Settings, uses it.
+**Decision:** `POST /api/supervisor/settings` rewrites `$PROCTORD_HOME/supervisor.json` with a new provider and model. The body must be exactly `{provider, model}`; the route answers 409 when the file does not exist, 503 in Docker or when the file cannot be written, and 400 for `openai-compatible` without a saved base URL. It keeps the saved base URL and writes through a temp file and a rename. It passes the same Host, Origin and `application/json` checks as every POST (D-2) and never touches the keychain. A seventh dashboard page, Settings, uses it.
 
 **Why:**
 
@@ -122,7 +122,7 @@ A seventh page, Settings, was added later (D-9). D-15 removed Plan & review and 
 
 ## D-11 · Cost comes only from `audit.db`, and search reads the log on the server
 
-**Decision:** the dashboard shows token use and cost only from the `session_usage` table that the CLI daemon fills; the daemon is the only reader of agent transcripts, and the dashboard never opens a file outside the project's `.ctrlplane` folder. Search (`GET /api/events/search`) and the session timeline (`GET /api/sessions/<id>/timeline`) are read-only routes on the same database; like the others they take `?project=<id>` (D-8), and a session from another project is a 404. Search matches text with `LIKE` over the stored input, output, tool name, reason and rule, newest first, paged by rowid; outputs stored as separate files are not searched. The timeline pages by sequence number and rowid together, because a sequence number can repeat within a session.
+**Decision:** the dashboard shows token use and cost only from the `session_usage` table that the CLI daemon fills; the daemon is the only reader of agent transcripts, and the dashboard never opens a file outside the project's `.proctord` folder. Search (`GET /api/events/search`) and the session timeline (`GET /api/sessions/<id>/timeline`) are read-only routes on the same database; like the others they take `?project=<id>` (D-8), and a session from another project is a 404. Search matches text with `LIKE` over the stored input, output, tool name, reason and rule, newest first, paged by rowid; outputs stored as separate files are not searched. The timeline pages by sequence number and rowid together, because a sequence number can repeat within a session.
 
 **Why:**
 
@@ -151,7 +151,7 @@ A seventh page, Settings, was added later (D-9). D-15 removed Plan & review and 
 **Decision:** this amends D-2 and D-4.
 
 - **D-2:** the `Origin` check runs on every method and on the WebSocket upgrade, not only on POST. A request with a foreign `Origin`, or with `Sec-Fetch-Site: cross-site` or `same-site`, gets 403. A request with neither header (curl, the extension) still passes, and so does the dev origin. A GET page navigation to a non-API path still opens the dashboard. A POST must still be `application/json`.
-- **D-4:** `AGENTDOCK_HOST` may be `0.0.0.0` or `::` only with `AGENTDOCK_IN_CONTAINER=1`, which the Dockerfile sets. Outside a container the backend refuses to start with it, and closes any connection that does not come from loopback.
+- **D-4:** `PROCTORD_HOST` may be `0.0.0.0` or `::` only with `PROCTORD_IN_CONTAINER=1`, which the Dockerfile sets. Outside a container the backend refuses to start with it, and closes any connection that does not come from loopback.
 
 The approval window D-6 names now lives in `backend/src/models/audit-reader.ts` and reaches the browser as `approvals.windowMs`; the server reads the window's requests with its own query (ISSUE.md I-18).
 
@@ -164,7 +164,7 @@ The approval window D-6 names now lives in `backend/src/models/audit-reader.ts` 
 
 ## D-14 · A `v*` tag publishes a signed image to GHCR
 
-**Decision:** pushing a tag `v*` runs `.github/workflows/release.yml`: every CI and security gate again, then a check that the tag equals `v` + the root `package.json` version, then an osv-scanner scan of the built image that blocks on any known vulnerability, then `ghcr.io/ankit-tiwari-dev/agentdock:<version>` and `:latest` with a BuildKit SBOM and provenance, a GitHub build-provenance attestation (`actions/attest-build-provenance`) and a GitHub Release whose notes give the image digest. The runtime stage of the `Dockerfile` runs `apk upgrade --no-cache` on top of the digest-pinned base.
+**Decision:** pushing a tag `v*` runs `.github/workflows/release.yml`: every CI and security gate again, then a check that the tag equals `v` + the root `package.json` version, then an osv-scanner scan of the built image that blocks on any known vulnerability, then `ghcr.io/ankit-tiwari-dev/proctord:<version>` and `:latest` with a BuildKit SBOM and provenance, a GitHub build-provenance attestation (`actions/attest-build-provenance`) and a GitHub Release whose notes give the image digest. The runtime stage of the `Dockerfile` runs `apk upgrade --no-cache` on top of the digest-pinned base.
 
 **Why:**
 
@@ -176,19 +176,19 @@ The approval window D-6 names now lives in `backend/src/models/audit-reader.ts` 
 
 ## D-15 · The dashboard is read-only and calls no model
 
-**Decision:** the dashboard holds no keys and calls no model provider. Supervision, both the deterministic rules and the optional Supervisor that agentdock-cli runs through the developer's own harness CLI (agentdock-cli D-25), lives only in agentdock-cli; the dashboard is a read-only viewer of what it records. The backend answers only GET: after the Host and Origin checks (D-2, D-13), any other method gets 405 with `Allow: GET` and its body is never read, and the dev-origin preflight allows only GET. The Plan & review and Settings pages, the `/api/supervisor/*` and `/api/reviewer/explain` routes, the `supervisor` field of `/api/health`, and the backend's one npm dependency, `@anthropic-ai/sdk`, are gone. The backend imports only `node:` built-ins, and dependency-cruiser's `backend-no-npm-dependency` rule enforces that.
+**Decision:** the dashboard holds no keys and calls no model provider. Supervision, both the deterministic rules and the optional Supervisor that proctord-cli runs through the developer's own harness CLI (proctord-cli D-25), lives only in proctord-cli; the dashboard is a read-only viewer of what it records. The backend answers only GET: after the Host and Origin checks (D-2, D-13), any other method gets 405 with `Allow: GET` and its body is never read, and the dev-origin preflight allows only GET. The Plan & review and Settings pages, the `/api/supervisor/*` and `/api/reviewer/explain` routes, the `supervisor` field of `/api/health`, and the backend's one npm dependency, `@anthropic-ai/sdk`, are gone. The backend imports only `node:` built-ins, and dependency-cruiser's `backend-no-npm-dependency` rule enforces that.
 
 **Why:**
 
-- Every decision about an agent's tool call is made where the call happens: in the CLI's hook, by its rules first and by its Supervisor only for what the rules hand it (agentdock-cli D-25). A second model in the dashboard would cost tokens, hold keys behind a web server, and decide nothing the hook does not already decide. The dashboard only shows the result.
+- Every decision about an agent's tool call is made where the call happens: in the CLI's hook, by its rules first and by its Supervisor only for what the rules hand it (proctord-cli D-25). A second model in the dashboard would cost tokens, hold keys behind a web server, and decide nothing the hook does not already decide. The dashboard only shows the result.
 - With no write route left, a POST gate guarding nothing would be dead code the next write endpoint inherits. A flat 405 makes "the dashboard cannot change anything" true by construction.
-- No keys means no keychain reads, no `CTRLPLANE_HOME` lookups and no outbound calls, so the threat surface is just the local audit log behind the browser gate.
+- No keys means no keychain reads, no `PROCTORD_HOME` lookups and no outbound calls, so the threat surface is just the local audit log behind the browser gate.
 
-**Rules out:** planning, explaining or summarizing with a model in the dashboard; storing or reading keys; any write endpoint without a new decision; an npm dependency in the backend. A change summary will come from the audit log, which the daemon writes (agentdock-cli D-23). This supersedes D-3, D-9 and D-10, and amends D-7's page list. The editor extension is removed too (agentdock-cli D-17): it never loaded (I-6), and its sidebar called the removed interview route.
+**Rules out:** planning, explaining or summarizing with a model in the dashboard; storing or reading keys; any write endpoint without a new decision; an npm dependency in the backend. A change summary will come from the audit log, which the daemon writes (proctord-cli D-23). This supersedes D-3, D-9 and D-10, and amends D-7's page list. The editor extension is removed too (proctord-cli D-17): it never loaded (I-6), and its sidebar called the removed interview route.
 
 ## D-16 · A new CONSTRAINTS.md exception passes CI only with the developer's `exception-approved` label
 
-**Decision:** `check:floor` still fails on every new exception row by default, locally and in CI. The CONSTRAINTS job sets `CONSTRAINTS_EXCEPTION_APPROVED=1` only when the pull request carries the `exception-approved` label, and the workflow re-runs on `labeled` and `unlabeled`. With that flag, `signOff()` in `scripts/floor-guard.ts` lets a new row pass when `exceptionRowProblem()` finds it complete (ID, rule, backticked path, a reason of at least 20 characters, an `@owner`, an expiry in the future and at most a year away); every other floor finding still fails. `scripts/floor-guard.ts` is the same file as agentdock-cli's (its D-26).
+**Decision:** `check:floor` still fails on every new exception row by default, locally and in CI. The CONSTRAINTS job sets `CONSTRAINTS_EXCEPTION_APPROVED=1` only when the pull request carries the `exception-approved` label, and the workflow re-runs on `labeled` and `unlabeled`. With that flag, `signOff()` in `scripts/floor-guard.ts` lets a new row pass when `exceptionRowProblem()` finds it complete (ID, rule, backticked path, a reason of at least 20 characters, an `@owner`, an expiry in the future and at most a year away); every other floor finding still fails. `scripts/floor-guard.ts` is the same file as proctord-cli's (its D-26).
 
 **Why:**
 

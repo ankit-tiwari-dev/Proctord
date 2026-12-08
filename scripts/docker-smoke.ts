@@ -14,8 +14,8 @@ import { DatabaseSync } from "node:sqlite";
 // Built-in modules only, so the smoke test still needs no npm ci.
 import { applyCliSchema } from "../backend/test/fixtures/live-view-fixture.ts";
 
-const PORT = Number(process.env.AGENTDOCK_SMOKE_PORT ?? 45899);
-const PROJECT_NAME = "agentdock-smoke";
+const PORT = Number(process.env.PROCTORD_SMOKE_PORT ?? 45899);
+const PROJECT_NAME = "proctord-smoke";
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = ""): void {
@@ -58,12 +58,12 @@ async function eventIds(): Promise<string[]> {
   return (JSON.parse(body) as State).events.map((e) => e.id);
 }
 
-const dir = mkdtempSync(join(tmpdir(), "agentdock-smoke-"));
+const dir = mkdtempSync(join(tmpdir(), "proctord-smoke-"));
 // mkdtemp makes the folder readable by its owner only. A project folder is normally readable by everyone, and on
 // Linux the container's user (uid 1000) is not the owner, so give the copy a project folder's usual mode.
 chmodSync(dir, 0o755);
-mkdirSync(join(dir, ".ctrlplane"), { mode: 0o755 });
-const db = new DatabaseSync(join(dir, ".ctrlplane", "audit.db"));
+mkdirSync(join(dir, ".proctord"), { mode: 0o755 });
+const db = new DatabaseSync(join(dir, ".proctord", "audit.db"));
 applyCliSchema(db);
 const now = Date.now();
 // The transcript path is on the host and is not mounted: the container must show the stored cost without it.
@@ -83,7 +83,7 @@ const addEvent = (verdict: string, ruleId: string | null) =>
 addEvent("ALLOW", null);
 addEvent("DENY", "RULE-SMOKE");
 
-const env = { ...process.env, AGENTDOCK_PROJECT_DIR: dir, AGENTDOCK_PORT: String(PORT) };
+const env = { ...process.env, PROCTORD_PROJECT_DIR: dir, PROCTORD_PORT: String(PORT) };
 const compose = (...args: string[]) => run("docker", ["compose", "-p", PROJECT_NAME, ...args], env);
 
 try {
@@ -144,7 +144,7 @@ try {
   const foreign = await get("/api/health", `192.168.1.20:${PORT}`);
   check("a Host header from the network gets 403", foreign.status === 403, String(foreign.status));
 
-  const ps = compose("ps", "--quiet", "agentdock");
+  const ps = compose("ps", "--quiet", "proctord");
   const id = ps.out.split("\n")[0];
   const bindings = run("docker", ["inspect", "--format", "{{json .HostConfig.PortBindings}}", id]).out;
   const hostIps = [...bindings.matchAll(/"HostIp":"([^"]*)"/g)].map((m) => m[1]);
@@ -154,7 +154,7 @@ try {
     bindings,
   );
 
-  const uid = compose("exec", "-T", "agentdock", "id", "-u");
+  const uid = compose("exec", "-T", "proctord", "id", "-u");
   check("the server runs as a non-root user", uid.code === 0 && uid.out !== "0", `uid ${uid.out}`);
 
   // A failed write alone could be file permissions; the mount itself must be read-only.
@@ -164,13 +164,13 @@ try {
   );
   check("the project is mounted read-only", project?.RW === false, mounts);
 
-  const writeProject = compose("exec", "-T", "agentdock", "touch", "/project/written-by-container");
+  const writeProject = compose("exec", "-T", "proctord", "touch", "/project/written-by-container");
   check("the container cannot write to the project", writeProject.code !== 0, writeProject.out);
 
-  const writeApp = compose("exec", "-T", "agentdock", "touch", "/app/backend/src/x.ts");
+  const writeApp = compose("exec", "-T", "proctord", "touch", "/app/backend/src/x.ts");
   check("the container cannot change its own files", writeApp.code !== 0, writeApp.out);
 
-  const writeRoot = compose("exec", "-T", "agentdock", "touch", "/written-by-container");
+  const writeRoot = compose("exec", "-T", "proctord", "touch", "/written-by-container");
   check("the root filesystem is read-only", writeRoot.code !== 0, writeRoot.out);
 } catch (error) {
   console.log(`FAIL ${error instanceof Error ? error.message : String(error)}`);

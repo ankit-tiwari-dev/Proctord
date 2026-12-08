@@ -5,7 +5,7 @@ import type { RequestContext } from "./request-context.ts";
 export function getHealth(ctx: RequestContext): void {
   sendJson(ctx.res, 200, {
     status: "ok",
-    service: "AgentDock Backend Platform",
+    service: "Proctord Backend Platform",
     version: "0.1.0",
     uptimeSeconds: Math.floor(process.uptime()),
     connectedClients: ctx.broadcaster.getConnectedClientsCount(),

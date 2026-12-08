@@ -5,13 +5,13 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { projectIds } from "../../src/services/project-registry.ts";
-import { AgentDockBackendServer } from "../../src/app.ts";
+import { ProctordBackendServer } from "../../src/app.ts";
 import { applyCliSchema } from "../fixtures/live-view-fixture.ts";
 
 function auditProject(prefix: string) {
   const dir = mkdtempSync(join(tmpdir(), prefix));
-  mkdirSync(join(dir, ".ctrlplane"));
-  const db = new DatabaseSync(join(dir, ".ctrlplane", "audit.db"));
+  mkdirSync(join(dir, ".proctord"));
+  const db = new DatabaseSync(join(dir, ".proctord", "audit.db"));
   applyCliSchema(db, { withRuleId: false, withUsage: false, withCreatedAtIndex: false });
   db.prepare(
     "INSERT INTO sessions VALUES ('s1', 'claude-code', ?, 'main', 'abc', NULL, NULL, 'active', ?, NULL, NULL)",
@@ -30,10 +30,10 @@ type Listed = { projects: { id: string; name: string; projectPath: string; avail
 type State = { source: { projectPath: string }; events: { toolInput?: { command?: string } }[] };
 
 async function withServer(
-  config: ConstructorParameters<typeof AgentDockBackendServer>[0],
-  run: (base: string, server: AgentDockBackendServer) => Promise<void>,
+  config: ConstructorParameters<typeof ProctordBackendServer>[0],
+  run: (base: string, server: ProctordBackendServer) => Promise<void>,
 ) {
-  const server = new AgentDockBackendServer({ port: 0, ...config });
+  const server = new ProctordBackendServer({ port: 0, ...config });
   const { port } = await server.start();
   try {
     await run(`http://127.0.0.1:${port}`, server);
@@ -43,14 +43,14 @@ async function withServer(
 }
 
 test("project ids come from folder names, one per folder, numbered when names repeat", () => {
-  const listed = projectIds(["/work/AgentDock", "/work/AgentDock/", "/other/agentdock", "/work/My App"]);
+  const listed = projectIds(["/work/Proctord", "/work/Proctord/", "/other/proctord", "/work/My App"]);
   assert.deepEqual(
     listed.map((p) => p.id),
-    ["agentdock", "agentdock-2", "my-app"],
+    ["proctord", "proctord-2", "my-app"],
   );
   assert.deepEqual(
     listed.map((p) => p.name),
-    ["AgentDock", "agentdock", "My App"],
+    ["Proctord", "proctord", "My App"],
   );
   if (process.platform === "win32") {
     assert.equal(projectIds(["C:\\Work\\Repo", "c:\\work\\repo"]).length, 1, "Windows paths ignore case");
@@ -65,8 +65,8 @@ test("regression: an id is made in linear time, so a name full of dashes cannot 
 });
 
 test("GET /api/projects lists every --project in order, and says which have an audit log", async () => {
-  const a = auditProject("agentdock-mp-a-");
-  const empty = mkdtempSync(join(tmpdir(), "agentdock-mp-empty-"));
+  const a = auditProject("proctord-mp-a-");
+  const empty = mkdtempSync(join(tmpdir(), "proctord-mp-empty-"));
   try {
     await withServer({ projectPaths: [a.dir, empty] }, async (base) => {
       const res = await fetch(`${base}/api/projects`);
@@ -88,8 +88,8 @@ test("GET /api/projects lists every --project in order, and says which have an a
 });
 
 test("the state of a named project holds only its events; no project means the first one", async () => {
-  const a = auditProject("agentdock-mp-a-");
-  const b = auditProject("agentdock-mp-b-");
+  const a = auditProject("proctord-mp-a-");
+  const b = auditProject("proctord-mp-b-");
   a.addEvent("echo from-a");
   b.addEvent("echo from-b");
   try {
@@ -112,7 +112,7 @@ test("the state of a named project holds only its events; no project means the f
 });
 
 test("security: a project the backend did not list, or a path, is refused with 404 on every route", async () => {
-  const a = auditProject("agentdock-mp-a-");
+  const a = auditProject("proctord-mp-a-");
   try {
     await withServer({ projectPaths: [a.dir] }, async (base) => {
       for (const project of ["nope", "..", encodeURIComponent(a.dir), "%2E%2E%2F"]) {
@@ -131,10 +131,10 @@ test("security: a project the backend did not list, or a path, is refused with 4
 });
 
 test("every streamed event names its project, and a broken audit log does not stop the others", async () => {
-  const broken = mkdtempSync(join(tmpdir(), "agentdock-mp-broken-"));
-  mkdirSync(join(broken, ".ctrlplane"));
-  writeFileSync(join(broken, ".ctrlplane", "audit.db"), "this is not a database");
-  const b = auditProject("agentdock-mp-b-");
+  const broken = mkdtempSync(join(tmpdir(), "proctord-mp-broken-"));
+  mkdirSync(join(broken, ".proctord"));
+  writeFileSync(join(broken, ".proctord", "audit.db"), "this is not a database");
+  const b = auditProject("proctord-mp-b-");
   try {
     await withServer({ projectPaths: [broken, b.dir] }, async (base, server) => {
       const { projects } = (await (await fetch(`${base}/api/projects`)).json()) as Listed;

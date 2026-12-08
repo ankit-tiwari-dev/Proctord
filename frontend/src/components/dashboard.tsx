@@ -274,7 +274,7 @@ export default function Dashboard() {
             AD
           </div>
           <div className="ad-brand-text">
-            <strong>AgentDock</strong>
+            <strong>Proctord</strong>
             <small title={snapshot.source?.projectPath}>
               {projects.length > 1 ? `${projects.length} projects` : projectName(snapshot.source?.projectPath)}
             </small>
@@ -361,8 +361,8 @@ export default function Dashboard() {
             <div className="ov-banner" role="alert" data-testid="backend-unreachable">
               <WarnIcon />
               <span>
-                Can&apos;t reach the AgentDock backend. Showing the last data loaded and retrying on its own. Your
-                agents are still supervised: rules run in the CLI, not in this page.
+                Can&apos;t reach the Proctord backend. Showing the last data loaded and retrying on its own. Your agents
+                are still supervised: rules run in the CLI, not in this page.
               </span>
             </div>
           )}
@@ -370,7 +370,7 @@ export default function Dashboard() {
             <div className="panel notice-panel" role="alert">
               <strong>Can&apos;t read the audit log: {readProblem}</strong>
               <p>
-                The backend reads <code>{snapshot.source?.databasePath ?? ".ctrlplane/audit.db"}</code> and retries on
+                The backend reads <code>{snapshot.source?.databasePath ?? ".proctord/audit.db"}</code> and retries on
                 its own. Your agents are still supervised: rules run in the CLI, not in this page.
               </p>
             </div>
@@ -379,8 +379,8 @@ export default function Dashboard() {
             <div className="panel notice-panel" role="status">
               <strong>No audit log found</strong>
               <p>
-                The backend reads <code>{snapshot.source.databasePath}</code>. Run <code>ctrlplane init</code> and{" "}
-                <code>ctrlplane start</code> in that project, or restart the backend with{" "}
+                The backend reads <code>{snapshot.source.databasePath}</code>. Run <code>proctord init</code> and{" "}
+                <code>proctord start</code> in that project, or restart the backend with{" "}
                 <code>--project &lt;path&gt;</code>.
               </p>
             </div>

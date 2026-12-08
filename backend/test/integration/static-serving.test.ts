@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { AgentDockBackendServer } from "../../src/app.ts";
+import { ProctordBackendServer } from "../../src/app.ts";
 
 /** Raw GET, so the path reaches the server exactly as written (fetch would clean it up first). */
 function get(port: number, path: string): Promise<{ status: number; headers: Record<string, unknown>; body: string }> {
@@ -25,7 +25,7 @@ function get(port: number, path: string): Promise<{ status: number; headers: Rec
 const INLINE = "self.__next_f=self.__next_f||[]";
 
 function exportDir() {
-  const dir = mkdtempSync(join(tmpdir(), "agentdock-out-"));
+  const dir = mkdtempSync(join(tmpdir(), "proctord-out-"));
   mkdirSync(join(dir, "_next"));
   writeFileSync(
     join(dir, "index.html"),
@@ -39,7 +39,7 @@ function exportDir() {
 
 async function withServer(fn: (port: number) => Promise<void>) {
   const staticRoot = exportDir();
-  const server = new AgentDockBackendServer({ port: 0, staticRoot });
+  const server = new ProctordBackendServer({ port: 0, staticRoot });
   const { port } = await server.start();
   try {
     await fn(port);

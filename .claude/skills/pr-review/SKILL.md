@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Use when asked to review a GitHub pull request on AgentDock by number or URL, including a re-review after new commits. Reads state, CI and the stacked base with gh, checks the diff against the repo rules, and drafts comments that are posted only after the developer says yes. Never approves or merges.
+description: Use when asked to review a GitHub pull request on Proctord by number or URL, including a re-review after new commits. Reads state, CI and the stacked base with gh, checks the diff against the repo rules, and drafts comments that are posted only after the developer says yes. Never approves or merges.
 argument-hint: <pr-number or URL>
 ---
 
@@ -21,7 +21,7 @@ Write down:
 
 - **State:** open, draft or closed. A closed PR gets no review unless asked.
 - **Base:** `main` or another PR's branch. When the base is not `main`, the PR is stacked: review only what this PR adds over its base, and name the PR below it (`gh pr list --head <base>`).
-- **CI on the head commit:** each check and its result. A red check is the first finding; read it with `gh run view <run-id> --log-failed` and the `agentdock-ci` skill.
+- **CI on the head commit:** each check and its result. A red check is the first finding; read it with `gh run view <run-id> --log-failed` and the `proctord-ci` skill.
 - **Earlier rounds:** your own past comments and whether the new commits answered them. On a re-review, check each one: fixed, not fixed, or answered with a reason.
 
 ## 2. Size the review

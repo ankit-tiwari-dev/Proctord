@@ -52,7 +52,7 @@ async function waitForProject(url: string, child: ChildProcess, projectDir: stri
 
 /**
  * Starts `node backend/server.ts` on `projectDir`, a throwaway project, and serves the built dashboard. The
- * developer's own AgentDock settings and CLI home are never passed on, so a run cannot read a real project.
+ * developer's own Proctord settings and CLI home are never passed on, so a run cannot read a real project.
  */
 export async function startBackend(projectDir: string): Promise<RunningBackend> {
   if (!existsSync(join(ROOT, "frontend", "out", "index.html"))) {
@@ -70,9 +70,9 @@ export async function startBackend(projectDir: string): Promise<RunningBackend> 
 
 async function startOnce(projectDir: string): Promise<RunningBackend> {
   const port = await freePort();
-  const home = mkdtempSync(join(tmpdir(), "agentdock-e2e-home-"));
-  const env: NodeJS.ProcessEnv = { ...process.env, AGENTDOCK_PORT: String(port), CTRLPLANE_HOME: home };
-  for (const name of ["AGENTDOCK_HOST", "AGENTDOCK_IN_CONTAINER", "AGENTDOCK_DEV_ORIGIN", "AGENTDOCK_PROJECT"]) {
+  const home = mkdtempSync(join(tmpdir(), "proctord-e2e-home-"));
+  const env: NodeJS.ProcessEnv = { ...process.env, PROCTORD_PORT: String(port), PROCTORD_HOME: home };
+  for (const name of ["PROCTORD_HOST", "PROCTORD_IN_CONTAINER", "PROCTORD_DEV_ORIGIN", "PROCTORD_PROJECT"]) {
     delete env[name];
   }
   const child = spawn(process.execPath, [join(ROOT, "backend", "server.ts"), "--project", projectDir], {
