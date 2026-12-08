@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   type DashboardEvent,
+  agentTotals,
   auditReadProblem,
+  blockedHeatmap,
   eventStatus,
   isToolFailure,
   relativeTime,
@@ -88,4 +90,92 @@ test("regression: a 503 from the state route is a reason to show, not an empty a
   assert.equal(auditReadProblem(503, { error: "Supervisor busy", code: "OTHER" }), null);
   assert.equal(auditReadProblem(503, null), null);
   assert.equal(auditReadProblem(200, { error: reason, code: "SCHEMA_MISMATCH" }), null);
+});
+
+test("activityBuckets counts each tool call once, in its hour, by verdict tone", async () => {
+  const { activityBuckets } = await import("../src/lib/events.ts");
+  const HOUR = 3_600_000;
+  const now = 10 * HOUR + 30 * 60_000;
+  const at = (decision: string, t: number, hook = "PreToolUse"): DashboardEvent => ({
+    ...pre(decision, "", t),
+    id: `${decision}-${t}-${hook}`,
+    hookEventName: hook,
+  });
+  const buckets = activityBuckets(
+    [
+      at("ALLOW", 10 * HOUR + 5),
+      at("ALLOW", 10 * HOUR + 6, "PostToolUse"),
+      at("DENY", 10 * HOUR + 7),
+      at("REQUIRE_MANUAL_APPROVAL", 9 * HOUR + 1),
+      at("INSTRUCT", 9 * HOUR + 2),
+      at("ALLOW", 2 * HOUR),
+    ],
+    now,
+    3,
+  );
+  assert.deepEqual(
+    buckets.map((b) => [b.start / HOUR, b.allowed, b.blocked, b.review, b.guidance]),
+    [
+      [8, 0, 0, 0, 0],
+      [9, 0, 0, 1, 1],
+      [10, 1, 1, 0, 0],
+    ],
+  );
+});
+
+test("blockedHeatmap counts blocked calls by day and hour, oldest day first, today last", () => {
+  const day = 86_400_000;
+  const now = Date.UTC(2026, 11, 8, 12);
+  const at = (daysAgo: number, hour: number) => new Date(now - daysAgo * day).setHours(hour, 5, 0, 0);
+  const grid = blockedHeatmap(
+    [
+      pre("DENY", "x", at(0, 9)),
+      pre("DENY", "x", at(0, 9) + 1),
+      pre("DENY", "x", at(6, 23)),
+      pre("ALLOW", "ok", at(0, 9) + 2),
+      pre("DENY", "too old", at(7, 9)),
+    ],
+    now,
+  );
+  assert.equal(grid.length, 7);
+  assert.ok(grid.every((row) => row.length === 24));
+  assert.equal(grid[6][9], 2);
+  assert.equal(grid[0][23], 1);
+  assert.equal(
+    grid.flat().reduce((sum, n) => sum + n, 0),
+    3,
+  );
+});
+
+test("agentTotals adds up calls, blocked calls and recorded cost per agent, busiest first", () => {
+  const session = (agent: string, toolCalls: number, blockedCalls: number, costUsd: number | null) => ({
+    id: `${agent}-${toolCalls}`,
+    agent,
+    projectPath: "/p",
+    status: "idle" as const,
+    startedAt: 0,
+    lastActivity: 0,
+    toolCalls,
+    blockedCalls,
+    hasTranscript: costUsd !== null,
+    usage:
+      costUsd === null
+        ? null
+        : {
+            inputTokens: 0,
+            outputTokens: 0,
+            cacheReadTokens: 0,
+            cacheCreationTokens: 0,
+            costUsd,
+            models: [],
+            estimated: false,
+          },
+  });
+  assert.deepEqual(
+    agentTotals([session("codex", 3, 1, null), session("claude-code", 4, 1, 0.42), session("claude-code", 2, 0, 0.1)]),
+    [
+      { agent: "claude-code", calls: 6, blocked: 1, costUsd: 0.52, sessions: 2 },
+      { agent: "codex", calls: 3, blocked: 1, costUsd: null, sessions: 1 },
+    ],
+  );
 });

@@ -171,6 +171,30 @@ export function statusTone(status: string): string {
   return "allowed";
 }
 
+export type ActivityBucket = { start: number; allowed: number; blocked: number; review: number; guidance: number };
+
+/**
+ * Tool calls per time bucket, by verdict tone, for the newest `count` buckets ending with the one that holds `now`.
+ * A call is counted from its PreToolUse row only; its PostToolUse row is the same call finishing.
+ */
+export function activityBuckets(events: DashboardEvent[], now: number, count = 24, size = 3_600_000): ActivityBucket[] {
+  const end = Math.floor(now / size) * size + size;
+  const start = end - count * size;
+  const buckets: ActivityBucket[] = Array.from({ length: count }, (_, i) => ({
+    start: start + i * size,
+    allowed: 0,
+    blocked: 0,
+    review: 0,
+    guidance: 0,
+  }));
+  for (const event of events) {
+    if (event.hookEventName === "PostToolUse" || event.timestamp < start || event.timestamp >= end) continue;
+    const tone = statusTone(eventStatus(event)) as keyof Omit<ActivityBucket, "start">;
+    buckets[Math.floor((event.timestamp - start) / size)][tone]++;
+  }
+  return buckets;
+}
+
 export type StreamFilter = "all" | "Blocked" | "Needs approval";
 
 const TARGET_KEYS = ["command", "file_path", "pattern", "path", "url", "query"];
@@ -438,4 +462,48 @@ export function formatUptime(seconds: number): string {
   const minutes = Math.floor((seconds % 3600) / 60);
   if (hours) return `${hours} h ${minutes} min`;
   return minutes ? `${minutes} min` : "under a minute";
+}
+
+/**
+ * Blocked calls per local day and hour for the last 7 days: 7 rows of 24, the oldest day first and today last.
+ * Built from the events the snapshot holds, so a busy project shows only its newest blocks.
+ */
+export function blockedHeatmap(events: DashboardEvent[], now: number): number[][] {
+  const grid = Array.from({ length: 7 }, () => new Array<number>(24).fill(0));
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const first = new Date(today);
+  first.setDate(first.getDate() - 6);
+  for (const event of events) {
+    if (event.hookEventName !== "PreToolUse" || eventStatus(event) !== "Blocked" || event.timestamp < first.getTime())
+      continue;
+    const when = new Date(event.timestamp);
+    const midnight = new Date(when);
+    midnight.setHours(0, 0, 0, 0);
+    const row = Math.round((midnight.getTime() - first.getTime()) / 86_400_000);
+    if (row >= 0 && row < 7) grid[row][when.getHours()]++;
+  }
+  return grid;
+}
+
+export type AgentTotal = { agent: string; calls: number; blocked: number; costUsd: number | null; sessions: number };
+
+/** Calls, blocks and recorded cost per agent across the listed sessions, the busiest agent first. */
+export function agentTotals(sessions: DashboardSession[]): AgentTotal[] {
+  const totals = new Map<string, AgentTotal>();
+  for (const session of sessions) {
+    const total = totals.get(session.agent) ?? {
+      agent: session.agent,
+      calls: 0,
+      blocked: 0,
+      costUsd: null,
+      sessions: 0,
+    };
+    total.calls += session.toolCalls;
+    total.blocked += session.blockedCalls;
+    total.sessions++;
+    if (session.usage) total.costUsd = Math.round(((total.costUsd ?? 0) + session.usage.costUsd) * 1e6) / 1e6;
+    totals.set(session.agent, total);
+  }
+  return [...totals.values()].sort((a, b) => b.calls - a.calls);
 }

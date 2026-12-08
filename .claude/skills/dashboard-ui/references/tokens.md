@@ -15,18 +15,18 @@ All defined in `:root` at the top of `frontend/src/app/styles.css`. Read the fil
 
 ## Text
 
-| Variable   | Use                                                    |
-| ---------- | ------------------------------------------------------ |
-| `--text`   | main text and values                                   |
-| `--soft`   | secondary text that still matters (reasons, nav items) |
-| `--muted`  | labels, ledes, `dt` in facts lists                     |
-| `--subtle` | the quietest text: notes, times, counts after a title  |
+| Variable         | Use                                                    |
+| ---------------- | ------------------------------------------------------ |
+| `--text`         | main text and values                                   |
+| `--soft`         | secondary text that still matters (reasons, nav items) |
+| `--legacy-muted` | labels, ledes, `dt` in facts lists                     |
+| `--subtle`       | the quietest text: notes, times, counts after a title  |
 
 ## Accent and status
 
 | Variable                                     | Use                                                                    |
 | -------------------------------------------- | ---------------------------------------------------------------------- |
-| `--accent`, `--accent-ink`                   | focus outline, active nav item, `pg-primary`, logo                     |
+| `--legacy-accent`, `--accent-ink`            | focus outline, active nav item, `pg-primary`, logo                     |
 | `--green`                                    | good state words (`pg-good`, `pg-ran`), the health dot                 |
 | `--amber`                                    | warning words (`pg-warn`), notice panels                               |
 | `--blue`, `--rose`                           | defined but used by no rule today; use the verdict pairs below instead |

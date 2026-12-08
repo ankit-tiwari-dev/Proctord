@@ -1,13 +1,30 @@
 ---
 name: dashboard-ui
-description: Use when adding or changing anything visible in the Proctord dashboard (frontend/src/app/styles.css or frontend/src/components), such as a page, card, list, button, colour or layout. The dashboard's own design system - colour variables, type, ad-/ov-/pg- classes, page patterns, phone rules and CSP limits. Keep the existing look; reuse classes before adding new ones.
+description: Use when adding or changing anything visible in the Proctord dashboard (frontend/src/components, frontend/src/app/tailwind.css or styles.css), such as a page, card, list, button, chart, colour or layout. The dashboard's design system - Tailwind and shadcn/ui for moved pages, the legacy ad-/ov-/pg- classes for the rest, verdict colours, phone rules and CSP limits.
 ---
 
 # The dashboard's design system
 
-The dashboard is a dark, dense, plain-CSS app: one stylesheet (`frontend/src/app/styles.css`), no Tailwind, no component library, no icon package. Every page is built from the same few classes.
+The dashboard is moving from one plain-CSS stylesheet to Tailwind CSS and shadcn/ui, one page at a time (`docs/DECISIONS.md` → D-19).
 
-**Keep the existing look. Reuse a class before adding one. Ask the developer before changing a colour, font or layout that is already there.** For a new page or a new kind of surface, show one version and get a yes before building the rest.
+| Page                                            | Built with                                                                                       |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| The shell (`dashboard.tsx`), Overview, Sessions | Tailwind utilities, `components/ui/*` (shadcn/ui), `lucide-react` icons, Recharts via `ui/chart` |
+| Waiting on you, Rules, Project, Sessions search | the legacy classes below, inside `<div className="legacy-page">`                                 |
+
+## The new design (moved pages)
+
+- Colours come from the tokens in `frontend/src/app/tailwind.css`, through Tailwind classes (`bg-card`, `text-muted-foreground`, `border`). Never a raw hex or a Tailwind palette colour for meaning.
+- Verdicts: `<VerdictBadge status />` from `components/verdict.tsx`. Its colours (`verdict-block`, `verdict-ask`, `verdict-guide`, `verdict-ok`, each with a `-soft` background) mean blocked, asked you, guidance and allowed; use them only for those.
+- Surfaces: `Card` and its parts from `components/ui/card`, `Button` from `components/ui/button`. Add a shadcn component with `npx shadcn@latest add <name>` in `frontend/`, then check its imports use `@/lib/utils` and pin any new dependency to an exact version.
+- Layout: each moved page owns a `min-h-12` top bar (title with `data-testid="page-title"`, then its controls) and scrolls inside `main`; Overview is a 12-column panel grid, Sessions an editor layout (session list, diff with steps below, inspector on the right). File diffs come from `lib/changes.ts`.
+- Dark is the default (`class="dark"` on `<html>`); every token has a light value too.
+- Keep every `data-testid` when moving a page: the Playwright page objects find elements only by them.
+- Moving a page: drop its `legacy-page` wrapper in `dashboard.tsx`, rebuild it with the parts above, then remove the classes only it used from `styles.css`.
+
+## The legacy design (pages not moved yet)
+
+The rest of this skill describes `styles.css`. Its variables `--legacy-muted` and `--legacy-accent` were renamed from `--muted` and `--accent`, which the new theme uses. Keep these pages' look until they move; reuse a class before adding one.
 
 ## Where things live
 
@@ -34,7 +51,7 @@ Full class list with what each is for: `references/classes.md`.
 Use the CSS variables in `:root`, never a new hex value. The palette and what each colour means: `references/tokens.md`.
 
 - Verdict colours carry meaning: blocked = `--block-*` (rose), asked you = `--ask-*` (amber), guidance = `--guide-*` (blue), allowed = `--ok-*` (grey-blue). Use them only for those verdicts.
-- `--accent` is for focus, the active nav item and the one primary action on a page (`pg-primary`).
+- `--legacy-accent` is for focus, the active nav item and the one primary action on a page (`pg-primary`).
 - Body text 13 px Inter. Page title `pg-head h1` 22 px. Section title `h2` 15 px, weight 600. Small text 12 to 12.5 px. Numbers on cards `ov-v` 28 px mono.
 - Paths, commands, rule ids and tool input go in `<code>`, which uses `--font-mono`.
 
@@ -70,7 +87,7 @@ A new page also needs: an id in `PAGES`, an entry in `NAV` with its group, and a
 
 ## Accessibility
 
-- Focus: the global `:focus-visible` outline (2 px `--accent`, 2 px offset). Never remove it.
+- Focus: the global `:focus-visible` outline (2 px `--legacy-accent`, 2 px offset). Never remove it.
 - Use real elements: `button type="button"` for actions, `a` for navigation, `dl` for facts, `time dateTime` for times.
 - The selected item carries `aria-current`. Icon-only and colour-only signals get an `aria-label` or text (see `VerdictStrip`).
 - Status that changes on its own (the toast) uses `role="status"`.

@@ -64,7 +64,7 @@ Grouped as they appear in `frontend/src/app/styles.css`. Grep the stylesheet and
 
 | Class or rule                           | What it is                                                    |
 | --------------------------------------- | ------------------------------------------------------------- |
-| `:focus-visible`                        | 2 px `--accent` outline, 2 px offset, on everything           |
+| `:focus-visible`                        | 2 px `--legacy-accent` outline, 2 px offset, on everything    |
 | `sr-only`                               | screen-reader-only text in the shell                          |
 | `toast`                                 | copy confirmation, bottom right, `role="status"`              |
 | `panel`, `notice-panel`, `content-wrap` | older frame classes still in use; check usage before changing |

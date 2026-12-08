@@ -50,10 +50,10 @@
   --line: #252c36;
   --line-soft: #1e252e;
   --text: #e6edf3;
-  --muted: #98a3b0;
+  --legacy-muted: #98a3b0;
   --soft: #b8c2cd;
   --subtle: #7d8896;
-  --accent: #5cc8ff;
+  --legacy-accent: #5cc8ff;
   --accent-ink: #0a0e13;
   --blue: #7cc4ff;
   --green: #7fd1a8;
@@ -170,7 +170,7 @@ button {
 }
 .notice-panel p {
   margin: 6px 0 0;
-  color: var(--muted);
+  color: var(--legacy-muted);
 }
 .notice-panel code {
   font-family: var(--font-mono);
@@ -178,7 +178,7 @@ button {
 }
 /* App shell */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--legacy-accent);
   outline-offset: 2px;
 }
 .ad-shell {
@@ -209,7 +209,7 @@ button {
   flex: 0 0 30px;
   height: 30px;
   border-radius: 8px;
-  background: var(--accent);
+  background: var(--legacy-accent);
   color: var(--accent-ink);
   display: flex;
   align-items: center;
@@ -228,7 +228,7 @@ button {
 }
 .ad-brand-text small {
   font: 12px var(--font-mono);
-  color: var(--muted);
+  color: var(--legacy-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -283,13 +283,13 @@ button {
   background: #18212c;
   color: var(--text);
   font-weight: 500;
-  box-shadow: inset 2px 0 var(--accent);
+  box-shadow: inset 2px 0 var(--legacy-accent);
 }
 .ad-nav {
   text-decoration: none;
 }
 .ad-nav:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--legacy-accent);
   outline-offset: 2px;
 }
 .ad-project {
@@ -316,7 +316,7 @@ button {
   cursor: pointer;
 }
 .ad-project select:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--legacy-accent);
   outline-offset: 2px;
 }
 @media (max-width: 860px) {
@@ -351,7 +351,7 @@ button {
   flex-direction: column;
   gap: 6px;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--legacy-muted);
 }
 .ad-health {
   display: flex;
@@ -416,7 +416,7 @@ button {
   font-family: var(--font-mono);
 }
 .ov-muted {
-  color: var(--muted);
+  color: var(--legacy-muted);
 }
 .ov-head {
   display: flex;
@@ -435,7 +435,7 @@ button {
 }
 .ov-head p {
   margin: 6px 0 0;
-  color: var(--muted);
+  color: var(--legacy-muted);
   font-size: 14px;
 }
 .ov-head code {
@@ -464,7 +464,7 @@ button {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--legacy-accent);
   animation: ov-pulse 1.8s ease-out infinite;
 }
 .ov-live-off {
@@ -568,7 +568,7 @@ button {
 }
 .ov-k {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--legacy-muted);
 }
 .ov-cost-none {
   color: var(--soft);
@@ -636,7 +636,7 @@ button {
 }
 .ov-pill-n {
   font: 11px var(--font-mono);
-  color: var(--muted);
+  color: var(--legacy-muted);
 }
 .ov-search {
   position: relative;
@@ -747,7 +747,7 @@ button.ov-row:hover {
 }
 .ov-rule {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--legacy-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -794,7 +794,7 @@ button.ov-row:hover {
   padding: 10px 18px;
   border-top: 1px solid var(--line);
   font-size: 12px;
-  color: var(--muted);
+  color: var(--legacy-muted);
 }
 .ov-empty {
   padding: 40px 24px;
@@ -803,7 +803,7 @@ button.ov-row:hover {
   align-items: center;
   gap: 10px;
   text-align: center;
-  color: var(--muted);
+  color: var(--legacy-muted);
 }
 .ov-empty h3 {
   margin: 0;
@@ -889,7 +889,7 @@ button.ov-row:hover {
 }
 .ov-session-state {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--legacy-muted);
 }
 .ov-session-active {
   color: #b9e3ff;
@@ -972,7 +972,7 @@ button.ov-row:hover {
   font-size: 13px;
 }
 .ov-kv dt {
-  color: var(--muted);
+  color: var(--legacy-muted);
 }
 .ov-kv dd {
   margin: 0;
@@ -982,7 +982,7 @@ button.ov-row:hover {
 .ov-payload-label {
   margin-bottom: 6px;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--legacy-muted);
 }
 .ov-pre {
   margin: 0;
@@ -1068,7 +1068,7 @@ button.ov-row:hover {
 .pg-head p {
   margin: 4px 0 0;
   max-width: 72ch;
-  color: var(--muted);
+  color: var(--legacy-muted);
 }
 .pg-note {
   margin: 0 0 14px;
@@ -1095,7 +1095,7 @@ button.ov-row:hover {
 .pg-empty {
   margin: 0;
   padding: 28px 20px;
-  color: var(--muted);
+  color: var(--legacy-muted);
 }
 .pg-good {
   color: var(--green);
@@ -1149,7 +1149,7 @@ button.ov-row:hover {
 }
 .pg-req-meta {
   margin: 0;
-  color: var(--muted);
+  color: var(--legacy-muted);
   font-size: 12.5px;
 }
 .pg-req-meta code,
@@ -1175,7 +1175,7 @@ button.ov-row:hover {
   color: var(--green);
 }
 .pg-not-ran {
-  color: var(--muted);
+  color: var(--legacy-muted);
 }
 .pg-split {
   display: grid;
@@ -1189,7 +1189,7 @@ button.ov-row:hover {
   gap: 14px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--line-soft);
-  color: var(--muted);
+  color: var(--legacy-muted);
   font-size: 12px;
 }
 .pg-legend span {
@@ -1224,11 +1224,11 @@ button.ov-row:hover {
 }
 .pg-pick[aria-current="true"] {
   background: #141d27;
-  box-shadow: inset 3px 0 var(--accent);
+  box-shadow: inset 3px 0 var(--legacy-accent);
 }
 .pg-pick:focus-visible,
 .pg-tl-row:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--legacy-accent);
   outline-offset: -2px;
 }
 .pg-pick-top {
@@ -1244,7 +1244,7 @@ button.ov-row:hover {
   overflow-wrap: anywhere;
 }
 .pg-pick-sub {
-  color: var(--muted);
+  color: var(--legacy-muted);
   font-size: 12.5px;
 }
 .pg-pick-sub b {
@@ -1262,7 +1262,7 @@ button.ov-row:hover {
   align-items: center;
   gap: 6px;
   flex: 0 0 auto;
-  color: var(--muted);
+  color: var(--legacy-muted);
   font-size: 12px;
 }
 .pg-state i {
@@ -1272,7 +1272,7 @@ button.ov-row:hover {
   background: var(--subtle);
 }
 .pg-state-on i {
-  background: var(--accent);
+  background: var(--legacy-accent);
   box-shadow: 0 0 0 3px #5cc8ff22;
 }
 /* The verdict strip: one mark per call, oldest first; height and colour both carry the verdict. */
@@ -1317,7 +1317,7 @@ button.ov-row:hover {
   gap: 6px 16px;
   padding: 18px 20px;
   border-bottom: 1px solid var(--line-soft);
-  color: var(--muted);
+  color: var(--legacy-muted);
   font-size: 13px;
 }
 .pg-detail-head h2 {
@@ -1377,7 +1377,7 @@ button.ov-row:hover {
   overflow-wrap: anywhere;
 }
 .pg-tl-what small {
-  color: var(--muted);
+  color: var(--legacy-muted);
   font-size: 12.5px;
 }
 .pg-tl-what small.pg-blob {
@@ -1389,12 +1389,12 @@ button.ov-row:hover {
 }
 .pg-tl-row.pg-hit {
   background: #141d27;
-  box-shadow: inset 3px 0 var(--accent);
+  box-shadow: inset 3px 0 var(--legacy-accent);
 }
 .ov-chip.pg-chip-event {
   background: transparent;
   border: 1px solid var(--line);
-  color: var(--muted);
+  color: var(--legacy-muted);
 }
 .pg-tl-bar {
   display: flex;
@@ -1428,7 +1428,7 @@ button.ov-row:hover {
 }
 .pg-search-q label,
 .pg-filter label {
-  color: var(--muted);
+  color: var(--legacy-muted);
   font-size: 12px;
 }
 .pg-search-row {
@@ -1485,7 +1485,7 @@ button.ov-row:hover {
   font: 12px var(--font-mono);
 }
 .pg-cost-none {
-  color: var(--muted);
+  color: var(--legacy-muted);
   font-family: var(--font-sans);
 }
 .pg-est {
@@ -1590,7 +1590,7 @@ button.ov-row:hover {
 .pg-howto p {
   margin: 4px 0 12px;
   max-width: 70ch;
-  color: var(--muted);
+  color: var(--legacy-muted);
 }
 .pg-cmd {
   display: flex;
@@ -1635,7 +1635,7 @@ button.ov-row:hover {
   border-bottom: 1px solid var(--line-soft);
 }
 .pg-facts dt {
-  color: var(--muted);
+  color: var(--legacy-muted);
 }
 .pg-facts dd {
   overflow-wrap: anywhere;

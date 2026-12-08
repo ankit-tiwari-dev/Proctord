@@ -1,0 +1,193 @@
+/* styles.css sits in the lowest layer, so its rules never beat a utility; pages still on it keep their look. */
+@layer legacy, theme, base, utilities;
+@import "./styles.css" layer(legacy);
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.985 0.002 247);
+  --foreground: oklch(0.21 0.02 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.02 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.02 265);
+  --primary: oklch(0.55 0.17 240);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.96 0.005 250);
+  --secondary-foreground: oklch(0.27 0.02 265);
+  --muted: oklch(0.96 0.005 250);
+  --muted-foreground: oklch(0.5 0.02 260);
+  --accent: oklch(0.95 0.01 245);
+  --accent-foreground: oklch(0.27 0.02 265);
+  --destructive: oklch(0.58 0.21 27);
+  --border: oklch(0.91 0.006 255);
+  --input: oklch(0.91 0.006 255);
+  --ring: oklch(0.55 0.17 240);
+  --sidebar: oklch(0.975 0.003 250);
+  --sidebar-foreground: oklch(0.3 0.02 265);
+  --sidebar-border: oklch(0.91 0.006 255);
+  --sidebar-accent: oklch(0.94 0.008 250);
+  --sidebar-accent-foreground: oklch(0.21 0.02 265);
+  --chart-1: oklch(0.6 0.16 240);
+  --chart-2: oklch(0.65 0.19 25);
+  --chart-3: oklch(0.75 0.15 80);
+  --chart-4: oklch(0.65 0.12 200);
+  --chart-5: oklch(0.6 0.03 260);
+
+  /* Verdicts carry meaning: blocked, asked you, guidance, allowed. Use them only for those. */
+  --verdict-block: oklch(0.58 0.2 27);
+  --verdict-block-soft: oklch(0.95 0.035 27);
+  --verdict-ask: oklch(0.62 0.15 70);
+  --verdict-ask-soft: oklch(0.96 0.045 85);
+  --verdict-guide: oklch(0.55 0.15 240);
+  --verdict-guide-soft: oklch(0.95 0.03 240);
+  --verdict-ok: oklch(0.5 0.03 255);
+  --verdict-ok-soft: oklch(0.95 0.008 255);
+  --faint: oklch(0.62 0.015 260);
+  --diff-add: #dafbe1;
+  --diff-add-fg: #1a7f37;
+  --diff-del: #ffebe9;
+  --diff-del-fg: #cf222e;
+}
+
+.dark {
+  --background: #0b0d12;
+  --foreground: #e6e8ee;
+  --card: #12151c;
+  --card-foreground: #e6e8ee;
+  --popover: #12151c;
+  --popover-foreground: #e6e8ee;
+  --primary: #8b7cf6;
+  --primary-foreground: #ffffff;
+  --secondary: #171b24;
+  --secondary-foreground: #e6e8ee;
+  --muted: #171b24;
+  --muted-foreground: #8a90a0;
+  --accent: #1d2a44;
+  --accent-foreground: #e6e8ee;
+  --destructive: #ff5b5b;
+  --border: #1f2430;
+  --input: #262b38;
+  --ring: #8b7cf6;
+  --sidebar: #0e1117;
+  --sidebar-foreground: #8a90a0;
+  --sidebar-border: #1f2430;
+  --sidebar-accent: #1d2a44;
+  --sidebar-accent-foreground: #e6e8ee;
+  --chart-1: #6aa9ff;
+  --chart-2: #ff5b5b;
+  --chart-3: #ffc24b;
+  --chart-4: #b18cff;
+  --chart-5: #2f8f72;
+  --faint: #5d6475;
+  --diff-add: #12301f;
+  --diff-add-fg: #7ee2a8;
+  --diff-del: #3a1a20;
+  --diff-del-fg: #ff9aa6;
+
+  --verdict-block: #ff5b5b;
+  --verdict-block-soft: #3f1c1f;
+  --verdict-ask: #ffc24b;
+  --verdict-ask-soft: #3d3217;
+  --verdict-guide: #6aa9ff;
+  --verdict-guide-soft: #1a2b45;
+  --verdict-ok: #4fd1a5;
+  --verdict-ok-soft: #163a30;
+}
+
+@theme inline {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-verdict-block: var(--verdict-block);
+  --color-verdict-block-soft: var(--verdict-block-soft);
+  --color-verdict-ask: var(--verdict-ask);
+  --color-verdict-ask-soft: var(--verdict-ask-soft);
+  --color-verdict-guide: var(--verdict-guide);
+  --color-verdict-guide-soft: var(--verdict-guide-soft);
+  --color-verdict-ok: var(--verdict-ok);
+  --color-verdict-ok-soft: var(--verdict-ok-soft);
+  --color-faint: var(--faint);
+  --color-diff-add: var(--diff-add);
+  --color-diff-add-fg: var(--diff-add-fg);
+  --color-diff-del: var(--diff-del);
+  --color-diff-del-fg: var(--diff-del-fg);
+}
+
+/* Tailwind's reset, for the new design only: a page still on styles.css (.legacy-page) keeps its own. */
+@layer base {
+  :where(.pd),
+  :where(.pd) :where(*, ::before, ::after):not(:where(.legacy-page, .legacy-page *)) {
+    box-sizing: border-box;
+    border: 0 solid var(--color-border);
+    margin: 0;
+    padding: 0;
+  }
+  .pd {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :where(.pd) :where(button):not(:where(.legacy-page *)),
+  :where(.pd) :where(input):not(:where(.legacy-page *)) {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+  }
+  :where(.pd) :where(button):not(:where(.legacy-page *)):not(:disabled) {
+    cursor: pointer;
+  }
+  :where(.pd) :where(h1):not(:where(.legacy-page *)),
+  :where(.pd) :where(h2):not(:where(.legacy-page *)),
+  :where(.pd) :where(h3):not(:where(.legacy-page *)) {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  :where(.pd) :where(ul):not(:where(.legacy-page *)),
+  :where(.pd) :where(ol):not(:where(.legacy-page *)) {
+    list-style: none;
+  }
+  :where(.pd) :where(a):not(:where(.legacy-page *)) {
+    color: inherit;
+    text-decoration: inherit;
+  }
+  :where(.pd) :where(svg):not(:where(.legacy-page *)) {
+    display: block;
+    flex-shrink: 0;
+  }
+}
