@@ -6,6 +6,8 @@ Proctord shows what AI coding agents did on your machine, including the commands
 
 Do not open a public issue. Use GitHub's private reporting instead: on this repository, open the **Security** tab and choose **Report a vulnerability**. Only the maintainer sees the report.
 
+If you cannot use GitHub, email **proctord.dev@gmail.com** instead.
+
 Include:
 
 - what another website, another machine or a crafted audit log can make the dashboard do;
