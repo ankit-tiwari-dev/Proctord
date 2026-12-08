@@ -1,59 +1,61 @@
-/* styles.css sits in the lowest layer, so its rules never beat a utility; pages still on it keep their look. */
-@layer legacy, theme, base, utilities;
-@import "./styles.css" layer(legacy);
+/* styles.css holds the fonts and page globals, in the base layer so a utility always wins. */
+@layer theme, base, utilities;
+@import "./styles.css" layer(base);
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
   --radius: 0.625rem;
-  --background: oklch(0.985 0.002 247);
-  --foreground: oklch(0.21 0.02 265);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.02 265);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.02 265);
-  --primary: oklch(0.55 0.17 240);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.96 0.005 250);
-  --secondary-foreground: oklch(0.27 0.02 265);
-  --muted: oklch(0.96 0.005 250);
-  --muted-foreground: oklch(0.5 0.02 260);
-  --accent: oklch(0.95 0.01 245);
-  --accent-foreground: oklch(0.27 0.02 265);
-  --destructive: oklch(0.58 0.21 27);
-  --border: oklch(0.91 0.006 255);
-  --input: oklch(0.91 0.006 255);
-  --ring: oklch(0.55 0.17 240);
-  --sidebar: oklch(0.975 0.003 250);
-  --sidebar-foreground: oklch(0.3 0.02 265);
-  --sidebar-border: oklch(0.91 0.006 255);
-  --sidebar-accent: oklch(0.94 0.008 250);
-  --sidebar-accent-foreground: oklch(0.21 0.02 265);
-  --chart-1: oklch(0.6 0.16 240);
-  --chart-2: oklch(0.65 0.19 25);
-  --chart-3: oklch(0.75 0.15 80);
-  --chart-4: oklch(0.65 0.12 200);
-  --chart-5: oklch(0.6 0.03 260);
-
-  /* Verdicts carry meaning: blocked, asked you, guidance, allowed. Use them only for those. */
-  --verdict-block: oklch(0.58 0.2 27);
-  --verdict-block-soft: oklch(0.95 0.035 27);
-  --verdict-ask: oklch(0.62 0.15 70);
-  --verdict-ask-soft: oklch(0.96 0.045 85);
-  --verdict-guide: oklch(0.55 0.15 240);
-  --verdict-guide-soft: oklch(0.95 0.03 240);
-  --verdict-ok: oklch(0.5 0.03 255);
-  --verdict-ok-soft: oklch(0.95 0.008 255);
-  --faint: oklch(0.62 0.015 260);
+  --background: #f6f7fb;
+  --foreground: #161a23;
+  --card: #ffffff;
+  --card-foreground: #161a23;
+  --popover: #ffffff;
+  --popover-foreground: #161a23;
+  --primary: #6d5ce7;
+  --primary-foreground: #ffffff;
+  --secondary: #eef0f5;
+  --secondary-foreground: #161a23;
+  --muted: #eef0f5;
+  --muted-foreground: #5b6273;
+  --accent: #e9e6fd;
+  --accent-foreground: #161a23;
+  --destructive: #d92d2d;
+  --border: #e1e4eb;
+  --input: #d5d9e2;
+  --ring: #6d5ce7;
+  --sidebar: #fbfbfd;
+  --sidebar-foreground: #5b6273;
+  --sidebar-border: #e1e4eb;
+  --sidebar-accent: #e9e6fd;
+  --sidebar-accent-foreground: #161a23;
+  --chart-1: #3b7ddd;
+  --chart-2: #d92d2d;
+  --chart-3: #c98a00;
+  --chart-4: #7c5cdb;
+  --chart-5: #23855f;
+  --faint: #6f7686;
   --diff-add: #dafbe1;
   --diff-add-fg: #1a7f37;
   --diff-del: #ffebe9;
   --diff-del-fg: #cf222e;
+
+  /* Verdicts carry meaning: blocked, asked you, guidance, allowed. Use them only for those. */
+  --verdict-block: #c92a2a;
+  --verdict-block-soft: #fde8e8;
+  --verdict-ask: #9a6400;
+  --verdict-ask-soft: #fdf1d6;
+  --verdict-guide: #2563c9;
+  --verdict-guide-soft: #e3edfc;
+  --verdict-ok: #1d7a57;
+  --verdict-ok-soft: #dcf3ea;
 }
 
 .dark {
+  color-scheme: dark;
   --background: #0b0d12;
   --foreground: #e6e8ee;
   --card: #12151c;
@@ -148,45 +150,42 @@
   --color-diff-del-fg: var(--diff-del-fg);
 }
 
-/* Tailwind's reset, for the new design only: a page still on styles.css (.legacy-page) keeps its own. */
+/* Tailwind's reset, trimmed to what the dashboard needs; it covers drawers rendered outside the page root too. */
 @layer base {
-  :where(.pd),
-  :where(.pd) :where(*, ::before, ::after):not(:where(.legacy-page, .legacy-page *)) {
+  *,
+  ::before,
+  ::after {
     box-sizing: border-box;
     border: 0 solid var(--color-border);
     margin: 0;
     padding: 0;
   }
-  .pd {
-    background: var(--color-background);
-    color: var(--color-foreground);
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-  }
-  :where(.pd) :where(button):not(:where(.legacy-page *)),
-  :where(.pd) :where(input):not(:where(.legacy-page *)) {
+  button,
+  input,
+  select,
+  textarea {
     font: inherit;
     color: inherit;
     background: transparent;
   }
-  :where(.pd) :where(button):not(:where(.legacy-page *)):not(:disabled) {
+  button:not(:disabled) {
     cursor: pointer;
   }
-  :where(.pd) :where(h1):not(:where(.legacy-page *)),
-  :where(.pd) :where(h2):not(:where(.legacy-page *)),
-  :where(.pd) :where(h3):not(:where(.legacy-page *)) {
+  h1,
+  h2,
+  h3 {
     font-size: inherit;
     font-weight: inherit;
   }
-  :where(.pd) :where(ul):not(:where(.legacy-page *)),
-  :where(.pd) :where(ol):not(:where(.legacy-page *)) {
+  ul,
+  ol {
     list-style: none;
   }
-  :where(.pd) :where(a):not(:where(.legacy-page *)) {
+  a {
     color: inherit;
     text-decoration: inherit;
   }
-  :where(.pd) :where(svg):not(:where(.legacy-page *)) {
+  svg {
     display: block;
     flex-shrink: 0;
   }

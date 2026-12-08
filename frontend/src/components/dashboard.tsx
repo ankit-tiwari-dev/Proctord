@@ -9,10 +9,13 @@ import {
   LayoutDashboard,
   type LucideIcon,
   Menu,
+  Moon,
   ShieldCheck,
   SquareTerminal,
+  Sun,
   X,
 } from "lucide-react";
+import { THEME_KEY, type Theme, otherTheme, storedTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import {
   type DashboardSnapshot,
@@ -77,6 +80,7 @@ export default function Dashboard() {
   const [checked, setChecked] = useState(false);
   const [toast, setToast] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [theme, setTheme] = useState<Theme>("dark");
   const [now, setNow] = useState(() => Date.now());
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [pickedId, setPickedId] = useState<string | null>(null);
@@ -85,6 +89,21 @@ export default function Dashboard() {
   const showProjectRef = useRef<(id: string | null) => void>(() => {});
   const shownId = pickedId ?? projects[0]?.id ?? null;
   shownRef.current = shownId;
+
+  // The page is exported static, so the saved theme is read after the first paint; dark is the default either way.
+  useEffect(() => {
+    setTheme(storedTheme(window.localStorage.getItem(THEME_KEY)));
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
+
+  function switchTheme() {
+    const next = otherTheme(theme);
+    setTheme(next);
+    window.localStorage.setItem(THEME_KEY, next);
+  }
 
   // The page lives in the address hash, so reload and Back keep the developer where they were.
   useEffect(() => {
@@ -324,7 +343,7 @@ export default function Dashboard() {
                     <Icon className={cn("size-4", current && "text-primary")} aria-hidden="true" />
                     {item.label}
                     {item.id === "sessions" && snapshot.sessions.length > 0 && (
-                      <span className="ml-auto rounded-[5px] bg-primary/20 px-1.5 text-[11px] font-semibold text-[#c4bbff]">
+                      <span className="ml-auto rounded-[5px] bg-primary/20 px-1.5 text-[11px] font-semibold text-primary dark:text-[#c4bbff]">
                         {snapshot.sessions.length}
                         <span className="sr-only"> sessions</span>
                       </span>
@@ -349,6 +368,19 @@ export default function Dashboard() {
               {backendReachable ? "Backend reachable" : checked ? "Backend not reachable" : "Checking backend"}
             </span>
             <span>{snapshot.counts.totalEvents.toLocaleString()} events stored locally</span>
+            <button
+              type="button"
+              data-testid="theme-toggle"
+              onClick={switchTheme}
+              className="mt-2 flex items-center gap-2 rounded-md py-1 text-sidebar-foreground hover:text-foreground"
+            >
+              {theme === "dark" ? (
+                <Sun className="size-3.5" aria-hidden="true" />
+              ) : (
+                <Moon className="size-3.5" aria-hidden="true" />
+              )}
+              {theme === "dark" ? "Light theme" : "Dark theme"}
+            </button>
           </div>
         </div>
       </nav>
@@ -395,23 +427,16 @@ export default function Dashboard() {
             onCopy={copy}
           />
         )}
-        {/* Pages not yet moved to the new design keep their styles.css frame. */}
-        {page !== "overview" && page !== "sessions" && (
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <div className="legacy-page mx-auto w-full max-w-[1400px] px-4 py-6 md:px-8 md:py-8">
-              {page === "waiting" && !readProblem && <Waiting snapshot={snapshot} now={now} />}
-              {page === "rules" && !readProblem && <Rules snapshot={snapshot} onCopy={copy} />}
-              {page === "project" && (
-                <Project
-                  snapshot={snapshot}
-                  health={health}
-                  connected={connected}
-                  backendReachable={backendReachable}
-                  onCopy={copy}
-                />
-              )}
-            </div>
-          </div>
+        {page === "waiting" && !readProblem && <Waiting snapshot={snapshot} now={now} />}
+        {page === "rules" && !readProblem && <Rules snapshot={snapshot} onCopy={copy} />}
+        {page === "project" && (
+          <Project
+            snapshot={snapshot}
+            health={health}
+            connected={connected}
+            backendReachable={backendReachable}
+            onCopy={copy}
+          />
         )}
       </main>
       {toast && (

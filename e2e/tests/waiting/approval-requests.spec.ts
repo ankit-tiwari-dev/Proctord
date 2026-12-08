@@ -15,7 +15,7 @@ test.describe("waiting on you", { tag: ["@regression", "@waiting"] }, () => {
   test("an older request that ran afterwards is under Earlier and marked as run", async ({ allPages }) => {
     const { waitingPage } = allPages;
     await expect(waitingPage.request("earlier", "npm install left-pad")).toBeVisible();
-    await expect(waitingPage.ranState("earlier", "npm install left-pad")).toHaveText("✓ Ran afterwards");
+    await expect(waitingPage.ranState("earlier", "npm install left-pad")).toHaveText("Ran afterwards");
   });
 
   test("the sidebar badge counts the requests with no record they ran", async ({ allPages }) => {

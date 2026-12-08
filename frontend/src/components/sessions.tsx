@@ -41,6 +41,7 @@ import { Button } from "@/components/ui/button";
 import { revealOnPhone } from "./page-parts";
 import { SessionSearch, fetchJson } from "./session-search";
 import { clock } from "./overview";
+import { promptText } from "@/lib/steps";
 import { ChangeLines, StepDetail } from "./step-view";
 import { VerdictBadge } from "./verdict";
 
@@ -142,7 +143,7 @@ export default function Sessions({
       ) : (
         <>
           {searchOpen && (
-            <div id="pd-search" className="legacy-page max-h-[45vh] shrink-0 overflow-y-auto border-b px-5 py-4">
+            <div id="pd-search" className="max-h-[50vh] shrink-0 overflow-y-auto border-b bg-sidebar px-5 py-4">
               <SessionSearch
                 apiOrigin={apiOrigin}
                 projectId={projectId}
@@ -236,7 +237,7 @@ function Tag({ tone, children }: { tone: "ask" | "block" | "files" | "plain"; ch
         "rounded px-1.5 text-[10.5px] font-semibold",
         tone === "ask" && "bg-verdict-ask-soft text-verdict-ask",
         tone === "block" && "bg-verdict-block-soft text-verdict-block",
-        tone === "files" && "bg-primary/20 text-[#c4bbff]",
+        tone === "files" && "bg-primary/20 text-primary dark:text-[#c4bbff]",
         tone === "plain" && "bg-muted text-muted-foreground",
       )}
     >
@@ -478,7 +479,10 @@ function SessionDetail({
                 )}
               >
                 <span
-                  className={cn("text-[11px] font-bold", item.kind === "write" ? "text-diff-add-fg" : "text-[#e2c08d]")}
+                  className={cn(
+                    "text-[11px] font-bold",
+                    item.kind === "write" ? "text-diff-add-fg" : "text-[#9a6700] dark:text-[#e2c08d]",
+                  )}
                   title={item.kind === "write" ? "Written in full" : "Edited"}
                 >
                   {item.kind === "write" ? "W" : "M"}
@@ -598,7 +602,7 @@ function Diff({
               onClick={() => onSelect(item.event)}
               aria-pressed={selected}
               className={cn(
-                "flex w-full items-center gap-2 bg-[#152035] px-4 py-0.5 text-left font-sans text-[11.5px] text-muted-foreground hover:text-foreground",
+                "flex w-full items-center gap-2 bg-verdict-guide-soft/70 px-4 py-0.5 text-left font-sans text-[11.5px] text-muted-foreground hover:text-foreground",
                 selected && "text-foreground shadow-[inset_2px_0_0_var(--primary)]",
               )}
             >
@@ -688,6 +692,7 @@ function Steps({
               const chip = timelineChip(event);
               const hit = event.id === hitId;
               const blob = blobNote(event);
+              const tool = event.hookEventName === "PreToolUse" || event.hookEventName === "PostToolUse";
               return (
                 <li key={event.id}>
                   <button
@@ -705,7 +710,7 @@ function Steps({
                     <time className="text-faint" dateTime={new Date(event.timestamp).toISOString()}>
                       {clock(event.timestamp)}
                     </time>
-                    <span className="truncate font-sans">{event.toolName ?? event.hookEventName}</span>
+                    <span className="truncate font-sans">{tool ? event.toolName : ""}</span>
                     <span className="font-sans">
                       {chip.tone === "status" ? (
                         <VerdictBadge status={chip.label} />
@@ -716,7 +721,11 @@ function Steps({
                       )}
                     </span>
                     <span className="col-span-3 truncate md:col-span-1">
-                      {event.toolName ? eventTarget(event) : ""}
+                      {tool ? (
+                        eventTarget(event)
+                      ) : (
+                        <span className="font-sans text-muted-foreground">{promptText(event) ?? ""}</span>
+                      )}
                       {blob && <span className="font-sans text-faint"> · {blob}</span>}
                     </span>
                     <span className="hidden truncate text-faint md:block">{event.ruleId ?? ""}</span>

@@ -118,9 +118,15 @@ function callFor(result: DashboardEvent, events: DashboardEvent[]): DashboardEve
     );
 }
 
+/** The words of a prompt row, or undefined for any other row. */
+export function promptText(event: DashboardEvent): string | undefined {
+  if (event.hookEventName !== "UserPromptSubmit") return undefined;
+  return str(record(event.toolInput).prompt) ?? str(event.toolInput);
+}
+
 export function stepView(step: DashboardEvent, events: DashboardEvent[]): StepView {
   if (step.hookEventName === "UserPromptSubmit") {
-    const text = str(record(step.toolInput).prompt) ?? str(step.toolInput) ?? "";
+    const text = promptText(step) ?? "";
     return {
       kind: "prompt",
       call: step,

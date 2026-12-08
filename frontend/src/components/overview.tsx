@@ -29,7 +29,7 @@ import { ESTIMATED_PROJECT, projectCostView } from "@/lib/cost";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { snapshotLoaded } from "./page-parts";
+import { Panel, snapshotLoaded } from "./page-parts";
 import { StepDetail } from "./step-view";
 import { VerdictBadge } from "./verdict";
 
@@ -370,36 +370,6 @@ export default function Overview({ snapshot, connected, backendReachable, checke
         events={snapshot.events}
       />
     </div>
-  );
-}
-
-function Panel({
-  title,
-  hint,
-  className,
-  labelledBy,
-  children,
-}: {
-  title: string;
-  hint?: ReactNode;
-  className?: string;
-  labelledBy?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      className={cn("flex min-w-0 flex-col gap-2 rounded-lg border bg-card px-3.5 py-3", className)}
-      aria-labelledby={labelledBy}
-    >
-      <h2
-        id={labelledBy}
-        className="flex items-baseline justify-between gap-3 text-xs font-semibold text-muted-foreground"
-      >
-        {title}
-        {hint && <span className="font-normal text-faint">{hint}</span>}
-      </h2>
-      {children}
-    </section>
   );
 }
 
@@ -789,16 +759,6 @@ export function Ago({ time }: { time: number }) {
   return <>{relativeTime(time, now).toLowerCase()}</>;
 }
 
-/** The verdict chip the pages still on styles.css use; the new design uses VerdictBadge. */
-export function StatusChip({ status }: { status: string }) {
-  return (
-    <span className={`ov-chip ov-chip-${statusTone(status)}`}>
-      <StatusIcon status={status} />
-      {status}
-    </span>
-  );
-}
-
 const WHY_TONE: Record<string, string> = {
   blocked: "border-verdict-block/40 bg-verdict-block-soft",
   review: "border-verdict-ask/40 bg-verdict-ask-soft",
@@ -955,57 +915,4 @@ export function clock(time: number): string {
 
 function formatMs(ms: number): string {
   return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`;
-}
-
-function Svg({ children, size = 12 }: { children: ReactNode; size?: number }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {children}
-    </svg>
-  );
-}
-
-function StatusIcon({ status }: { status: string }) {
-  if (status === "Blocked" || status === "Failed")
-    return (
-      <Svg>
-        <line x1="18" y1="6" x2="6" y2="18" />
-        <line x1="6" y1="6" x2="18" y2="18" />
-      </Svg>
-    );
-  if (status === "Needs approval")
-    return (
-      <Svg>
-        <rect x="6" y="4" width="4" height="16" />
-        <rect x="14" y="4" width="4" height="16" />
-      </Svg>
-    );
-  if (status === "Guidance")
-    return (
-      <Svg>
-        <polyline points="9 18 15 12 9 6" />
-      </Svg>
-    );
-  if (status === "Observed")
-    return (
-      <Svg>
-        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-        <circle cx="12" cy="12" r="3" />
-      </Svg>
-    );
-  return (
-    <Svg>
-      <polyline points="20 6 9 17 4 12" />
-    </Svg>
-  );
 }

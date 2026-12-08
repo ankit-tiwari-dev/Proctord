@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { DashboardEvent } from "../src/lib/events.ts";
-import { stepView } from "../src/lib/steps.ts";
+import { promptText, stepView } from "../src/lib/steps.ts";
 
 let next = 0;
 const row = (hookEventName: string, extra: Partial<DashboardEvent> = {}): DashboardEvent => ({
@@ -91,11 +91,11 @@ test("a read shows the file as input and its content as output", () => {
 });
 
 test("a search shows its pattern and where, and the files it found", () => {
-  const call = pre("Grep", { pattern: "TODO", path: "src" });
-  const done = post("Grep", { pattern: "TODO", path: "src" }, { filenames: ["src/a.ts", "src/b.ts"], numFiles: 2 });
+  const call = pre("Grep", { pattern: "charge(", path: "src" });
+  const done = post("Grep", { pattern: "charge(", path: "src" }, { filenames: ["src/a.ts", "src/b.ts"], numFiles: 2 });
   const view = stepView(call, [call, done]);
   assert.equal(view.kind, "search");
-  assert.deepEqual(view.input, [{ type: "search", pattern: "TODO", where: "src" }]);
+  assert.deepEqual(view.input, [{ type: "search", pattern: "charge(", where: "src" }]);
   assert.deepEqual(view.output, [{ type: "list", items: ["src/a.ts", "src/b.ts"] }]);
 });
 
@@ -132,4 +132,9 @@ test("an output the CLI stored outside the audit log is named, not shown as empt
   assert.deepEqual(stepView(call, [call, done]).output, [
     { type: "note", text: "The output was large (293 KB), so the CLI stored it outside the audit log." },
   ]);
+});
+
+test("promptText gives a prompt row's words and nothing for other rows", () => {
+  assert.equal(promptText(row("UserPromptSubmit", { toolInput: { prompt: "Fix the build" } })), "Fix the build");
+  assert.equal(promptText(pre("Bash", { prompt: "not a prompt row" })), undefined);
 });
