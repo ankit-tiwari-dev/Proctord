@@ -1,0 +1,51 @@
+name: Bug report
+description: Something in the dashboard is wrong, missing or broken.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Another site reading the dashboard, or a secret shown unredacted, is a vulnerability: report it privately through SECURITY.md instead.
+        Before attaching a screenshot or audit-log rows, hide any keys, tokens or private paths.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected to see.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. node backend/server.ts --project ...
+        2. Open Sessions and pick ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot or output
+      description: A screenshot, or the backend's terminal output. Redact secrets first.
+  - type: input
+    id: version
+    attributes:
+      label: Proctord version, commit or Docker tag
+    validations:
+      required: true
+  - type: dropdown
+    id: run
+    attributes:
+      label: How you ran it
+      options: ["Node (node backend/server.ts)", "Docker", "docker compose"]
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: OS, browser and Node version
+      placeholder: "macOS 15, Firefox 140, Node 24.1"
+    validations:
+      required: true
