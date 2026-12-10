@@ -4,19 +4,19 @@ import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { AgentDockBackendServer } from "../../src/app.ts";
+import { ProctordBackendServer } from "../../src/app.ts";
 import { applyCliSchema, createAuditDb } from "../fixtures/live-view-fixture.ts";
 
 function auditProject() {
-  const dir = mkdtempSync(join(tmpdir(), "agentdock-api-"));
-  mkdirSync(join(dir, ".ctrlplane"));
+  const dir = mkdtempSync(join(tmpdir(), "proctord-api-"));
+  mkdirSync(join(dir, ".proctord"));
   const log = createLog(dir);
   return { dir, addEvent: log.addEvent, cleanup: () => (log.close(), rmSync(dir, { recursive: true, force: true })) };
 }
 
 /** Creates the project's audit log the way the CLI does, with one session to add events to. */
 function createLog(dir: string) {
-  const db = new DatabaseSync(join(dir, ".ctrlplane", "audit.db"));
+  const db = new DatabaseSync(join(dir, ".proctord", "audit.db"));
   applyCliSchema(db, { withRuleId: false, withUsage: false, withCreatedAtIndex: false });
   db.prepare(
     "INSERT INTO sessions VALUES ('s1', 'claude-code', ?, 'main', 'abc', NULL, NULL, 'active', ?, NULL, NULL)",
@@ -34,7 +34,7 @@ function createLog(dir: string) {
 test("the dashboard state comes from the project's audit database", async () => {
   const p = auditProject();
   p.addEvent("DENY");
-  const server = new AgentDockBackendServer({ port: 0, projectPath: p.dir });
+  const server = new ProctordBackendServer({ port: 0, projectPath: p.dir });
   const { port } = await server.start();
   try {
     const res = await fetch(`http://127.0.0.1:${port}/api/dashboard/state`);
@@ -50,7 +50,7 @@ test("the dashboard state comes from the project's audit database", async () => 
 
 test("a row the daemon writes is streamed to connected dashboards", async () => {
   const p = auditProject();
-  const server = new AgentDockBackendServer({ port: 0, projectPath: p.dir });
+  const server = new ProctordBackendServer({ port: 0, projectPath: p.dir });
   const { port } = await server.start();
   const socket = new WebSocket(`ws://127.0.0.1:${port}/ws/events`);
   try {
@@ -77,7 +77,7 @@ test("a row the daemon writes is streamed to connected dashboards", async () => 
 async function getState(dir: string, t: TestContext) {
   const logs: string[] = [];
   t.mock.method(console, "error", (...args: unknown[]) => logs.push(args.map(String).join(" ")));
-  const server = new AgentDockBackendServer({ port: 0, projectPath: dir });
+  const server = new ProctordBackendServer({ port: 0, projectPath: dir });
   const { port } = await server.start();
   try {
     const res = await fetch(`http://127.0.0.1:${port}/api/dashboard/state`);
@@ -138,7 +138,7 @@ test("regression: an older CLI's log without rule_id or session_usage still give
 
 test("regression: a row written in the first second after start is still streamed", async () => {
   const p = auditProject();
-  const server = new AgentDockBackendServer({ port: 0, projectPath: p.dir });
+  const server = new ProctordBackendServer({ port: 0, projectPath: p.dir });
   try {
     await server.start();
     // Before the first one-second tick: the old reader took this row as part of the log it started with.
@@ -151,9 +151,9 @@ test("regression: a row written in the first second after start is still streame
 });
 
 test("regression: the first rows of an audit log created after the dashboard started are streamed", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "agentdock-api-"));
-  mkdirSync(join(dir, ".ctrlplane"));
-  const server = new AgentDockBackendServer({ port: 0, projectPath: dir });
+  const dir = mkdtempSync(join(tmpdir(), "proctord-api-"));
+  mkdirSync(join(dir, ".proctord"));
+  const server = new ProctordBackendServer({ port: 0, projectPath: dir });
   let log: ReturnType<typeof createLog> | undefined;
   try {
     await server.start();

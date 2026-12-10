@@ -39,17 +39,17 @@ test("hygiene - planning-document references are reported with their line", () =
     findings.map((f) => f.file),
     ["doc.md:2", "doc.md:3", "doc.md:4"],
   );
-  assert.deepEqual(findPlanningReferences("doc.md", "criterion AC-1 and the .ctrlplane/spec.md file"), []);
+  assert.deepEqual(findPlanningReferences("doc.md", "criterion AC-1 and the .proctord/spec.md file"), []);
 });
 
 test("hygiene - tracked build output and local state are reported", () => {
   const files = [
     "README.md",
-    "agentdock-0.1.0.vsix",
+    "proctord-0.1.0.vsix",
     "packages/core/tsconfig.tsbuildinfo",
     "dist/index.js",
-    ".ctrlplane/audit.db",
-    ".ctrlplane/blobs/abc.gz",
+    ".proctord/audit.db",
+    ".proctord/blobs/abc.gz",
     ".env",
     ".env.local",
     ".env.example",
@@ -58,11 +58,11 @@ test("hygiene - tracked build output and local state are reported", () => {
   assert.deepEqual(
     findBuildArtifacts(files).map((f) => f.file),
     [
-      "agentdock-0.1.0.vsix",
+      "proctord-0.1.0.vsix",
       "packages/core/tsconfig.tsbuildinfo",
       "dist/index.js",
-      ".ctrlplane/audit.db",
-      ".ctrlplane/blobs/abc.gz",
+      ".proctord/audit.db",
+      ".proctord/blobs/abc.gz",
       ".env",
       ".env.local",
     ],

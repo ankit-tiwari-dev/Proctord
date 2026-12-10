@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomInt } from "node:crypto";
-import { AgentDockBackendServer } from "../../src/app.ts";
+import { ProctordBackendServer } from "../../src/app.ts";
 import { redactObject, redactSecrets } from "../../src/utils/redactor.ts";
 import { createAuditDb } from "../fixtures/live-view-fixture.ts";
 
@@ -31,7 +31,7 @@ test("regression: a planted key in a Bash command and its output is found by the
         .includes(key),
     );
 
-    const server = new AgentDockBackendServer({ port: 0, projectPaths: [a.dir] });
+    const server = new ProctordBackendServer({ port: 0, projectPaths: [a.dir] });
     const { port } = await server.start();
     try {
       const base = `http://127.0.0.1:${port}`;

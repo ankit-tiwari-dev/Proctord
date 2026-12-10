@@ -74,8 +74,8 @@ export function judge(results: PageResult[], budget: { lcp: number; cls: number;
 }
 
 function seed(dir: string): void {
-  mkdirSync(join(dir, ".ctrlplane"));
-  const db = new DatabaseSync(join(dir, ".ctrlplane", "audit.db"));
+  mkdirSync(join(dir, ".proctord"));
+  const db = new DatabaseSync(join(dir, ".proctord", "audit.db"));
   try {
     db.exec(readFileSync(join(ROOT, "backend", "test", "fixtures", "cli-schema.sql"), "utf8"));
     const now = Date.now();
@@ -163,13 +163,13 @@ const runLighthouse: LighthouseRunner = (url, out) =>
   );
 
 export async function measurePages(lighthouse: LighthouseRunner = runLighthouse): Promise<PageResult[]> {
-  const dir = mkdtempSync(join(tmpdir(), "agentdock-pages-"));
+  const dir = mkdtempSync(join(tmpdir(), "proctord-pages-"));
   let backend: ChildProcess | undefined;
   try {
     seed(dir);
     const port = await freePort();
     backend = spawn(process.execPath, [join(ROOT, "backend", "server.ts"), "--project", dir], {
-      env: { ...process.env, AGENTDOCK_PORT: String(port), CTRLPLANE_HOME: join(dir, "home"), AGENTDOCK_CODEX: "" },
+      env: { ...process.env, PROCTORD_PORT: String(port), PROCTORD_HOME: join(dir, "home"), PROCTORD_CODEX: "" },
       cwd: ROOT,
       stdio: "ignore",
     });

@@ -1,8 +1,8 @@
 {
-  "name": "@agentdock/frontend",
+  "name": "@proctord/frontend",
   "version": "0.2.0",
   "private": true,
-  "description": "AgentDock dashboard, built with Next.js and served by the backend",
+  "description": "Proctord dashboard, built with Next.js and served by the backend",
   "type": "module",
   "scripts": {
     "dev": "next dev",

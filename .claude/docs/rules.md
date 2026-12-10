@@ -28,26 +28,26 @@ The detail behind the one-line rules in `CLAUDE.md`. Read the section that match
 - Use `node:test` and `node:assert/strict`. No other test runner.
 - Put a test in the workspace's own `tests/` folder as `<topic>.test.ts`. `hygiene` fails when a workspace has no file there that declares a test.
 - Node runs the TypeScript directly, so use only erasable syntax (`erasableSyntaxOnly` in `tsconfig.json`): no `enum`, no `namespace`, no constructor parameter properties.
-- Make temporary folders with `mkdtempSync(join(tmpdir(), "agentdock-<topic>-"))` and remove them with `rmSync(dir, { recursive: true, force: true })` in `finally`.
+- Make temporary folders with `mkdtempSync(join(tmpdir(), "proctord-<topic>-"))` and remove them with `rmSync(dir, { recursive: true, force: true })` in `finally`.
 - Start a backend with `port: 0` and stop it in `finally` (`await server.stop()`). Close every SQLite database in `finally` too. On Windows an open file keeps the temporary folder from being removed.
 - Build paths with `node:path`. Compare timestamps as numbers, not as formatted text. CI runs the tests on Linux, Windows and macOS.
 - Name a test that guards a fixed bug `regression: <what must stay true>`. It must fail on the old code and pass on the new. Say in `ISSUE.md` what it got on the old code.
 - Every test must catch a real bug. Do not add a test that only repeats the code, checks a constant, or cannot fail.
 - A test for the audit log builds its own `audit.db` in a temporary folder with `createAuditDb()` or `applyCliSchema()` from `backend/test/fixtures/live-view-fixture.ts`; ESLint fails on a hand-written `CREATE TABLE`. Never point a test at a real project.
-- Check the dashboard in a browser only against a throwaway project: a temporary folder with its own `.ctrlplane/audit.db`. Never start the backend with `--project` on a real project for a test, and never write into a real project's audit log.
+- Check the dashboard in a browser only against a throwaway project: a temporary folder with its own `.proctord/audit.db`. Never start the backend with `--project` on a real project for a test, and never write into a real project's audit log.
 
 ## Security rules that code must keep
 
 Each comes from a fixed bug or a decision. Breaking one is a high-severity finding.
 
-- The backend accepts a request only with a `Host` of this machine on its own port and no `Origin` or the dashboard's own origin (D-2, I-1), and only GET: anything else gets 405 (D-15). A new write endpoint needs a new decision. No CORS headers except for `AGENTDOCK_DEV_ORIGIN`.
+- The backend accepts a request only with a `Host` of this machine on its own port and no `Origin` or the dashboard's own origin (D-2, I-1), and only GET: anything else gets 405 (D-15). A new write endpoint needs a new decision. No CORS headers except for `PROCTORD_DEV_ORIGIN`.
 - The WebSocket upgrade applies the same `Host` and `Origin` rules (I-2).
 - Request bodies stop at 1 MB (I-3). A bad percent-escape gets 400, never an exception (I-11).
 - The audit log is opened read-only (`readOnly: true`). The backend never writes to it (D-1).
 - The dashboard never builds HTML out of data: no `dangerouslySetInnerHTML`, `innerHTML`, `outerHTML` or `insertAdjacentHTML` (I-4).
 - Every HTML response carries the CSP from `backend/src/services/static-files.ts`. Do not add a host to it; it names no outside host, and `backend/test/integration/static-serving.test.ts` fails if one comes back.
 - The backend imports no npm package, only `node:` built-ins (D-15); one would break the Docker image, which ships no `node_modules`, and `npm run check:arch` fails on it.
-- Docker settings in `compose.yaml` and the `Dockerfile` follow D-4. Use the `agentdock-docker` skill before changing them.
+- Docker settings in `compose.yaml` and the `Dockerfile` follow D-4. Use the `proctord-docker` skill before changing them.
 
 ## Docs and history
 

@@ -19,7 +19,7 @@ import { ProjectRegistry } from "./services/project-registry.ts";
 export type { ServerConfig } from "./config/server-config.ts";
 
 /** The dashboard's backend: one HTTP server that guards each request, routes it to a controller, and streams events. */
-export class AgentDockBackendServer {
+export class ProctordBackendServer {
   private server;
   private broadcaster: WebSocketBroadcaster;
   private projects: ProjectRegistry;
@@ -35,7 +35,7 @@ export class AgentDockBackendServer {
     this.broadcaster = new WebSocketBroadcaster();
     const paths = config?.projectPaths?.length ? config.projectPaths : [config?.projectPath ?? process.cwd()];
     this.projects = new ProjectRegistry(paths);
-    this.devOrigin = parseDevOrigin(config?.devOrigin ?? process.env.AGENTDOCK_DEV_ORIGIN);
+    this.devOrigin = parseDevOrigin(config?.devOrigin ?? process.env.PROCTORD_DEV_ORIGIN);
     this.staticRoots = config?.staticRoot
       ? [config.staticRoot]
       : [

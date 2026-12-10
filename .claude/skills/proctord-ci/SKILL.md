@@ -1,9 +1,9 @@
 ---
-name: agentdock-ci
-description: Use before pushing to AgentDock or when one of its GitHub checks fails. Maps every CI job to the local command that reproduces it, says how to read a failing job, and lists the repo rules CI enforces that are easy to miss.
+name: proctord-ci
+description: Use before pushing to Proctord or when one of its GitHub checks fails. Maps every CI job to the local command that reproduces it, says how to read a failing job, and lists the repo rules CI enforces that are easy to miss.
 ---
 
-# AgentDock CI
+# Proctord CI
 
 ## Before you push
 
@@ -20,8 +20,8 @@ make ci > ci.log 2>&1; echo "make ci rc=$?"
 | Check (workflow)                                                  | What it runs                                     | Locally                                                                                                                             |
 | ----------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | lint, format, typecheck, build, hygiene, workflow lint (`ci.yml`) | `npm ci`, the five gates, then actionlint        | `make ci`, then `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -color` (needs Go)                                       |
-| test (ubuntu/windows/macos, node 22/24) (`ci.yml`)                | `npm ci`, `npm test` on six machines             | `npm test` on yours. See "Six machines" below                                                                                       |
-| docker image (build and smoke test) (`ci.yml`)                    | `node scripts/docker-smoke.ts`                   | Same command, needs Docker. Use the `agentdock-docker` skill                                                                        |
+| test (ubuntu/windows/macos, node 22/24) (`ci.yml`)                | `npm ci`, `npm test` on five machines            | `npm test` on yours. See "Five machines" below                                                                                      |
+| docker image (build and smoke test) (`ci.yml`)                    | `node scripts/docker-smoke.ts`                   | Same command, needs Docker. Use the `proctord-docker` skill                                                                         |
 | CodeQL (`security.yml`)                                           | Static analysis of the JavaScript and TypeScript | No local copy. Read the alert on the PR                                                                                             |
 | dependency review (`security.yml`, pull requests only)            | Flags new dependencies with known problems       | `git diff origin/main -- package-lock.json` shows what was added                                                                    |
 | known vulnerabilities (OSV) (`security.yml`)                      | OSV scan of `package-lock.json`                  | `go run github.com/google/osv-scanner/v2/cmd/osv-scanner@v2.7.0 scan source --config osv-scanner.toml --lockfile package-lock.json` |
@@ -29,9 +29,9 @@ make ci > ci.log 2>&1; echo "make ci rc=$?"
 
 ## Releases
 
-Pushing a tag `v*` runs `release.yml`: the CI and security workflows again, a check that the tag equals `v` + the `version` in the root `package.json`, an osv-scanner scan of the built image that blocks on any known vulnerability, then the image pushed to `ghcr.io/ankit-tiwari-dev/agentdock` with an SBOM, provenance and an attestation, and a GitHub Release (D-14). Reproduce the scan with `docker build -t agentdock:release .` and `osv-scanner scan image --config osv-scanner.toml agentdock:release`. Bump the version in the same pull request, never re-push or move an existing tag, and only tag after the developer says yes.
+Pushing a tag `v*` runs `release.yml`: the CI and security workflows again, a check that the tag equals `v` + the `version` in the root `package.json`, an osv-scanner scan of the built image that blocks on any known vulnerability, then the image pushed to `ghcr.io/ankit-tiwari-dev/proctord` with an SBOM, provenance and an attestation, and a GitHub Release (D-14). Reproduce the scan with `docker build -t proctord:release .` and `osv-scanner scan image --config osv-scanner.toml proctord:release`. Bump the version in the same pull request, never re-push or move an existing tag, and only tag after the developer says yes.
 
-## Six machines, one laptop
+## Five machines, one laptop
 
 The test job runs on Linux, Windows and macOS. A test that passes on your machine can still fail on another one when it depends on:
 
@@ -47,7 +47,7 @@ gh pr checks <pr-number>
 gh run view <run-id> --log-failed
 ```
 
-Reproduce the failure locally before changing anything, then follow the `systematic-debugging` skill. A check that fails on one operating system only is a "Six machines" case until proven otherwise.
+Reproduce the failure locally before changing anything, then follow the `systematic-debugging` skill. A check that fails on one operating system only is a "Five machines" case until proven otherwise.
 
 ## Rules CI enforces that are easy to miss
 

@@ -23,7 +23,7 @@ import {
 import { ESTIMATED_PROJECT, projectCostView } from "@/lib/cost";
 import { EstimatedMark, LoadingBox, snapshotLoaded } from "./page-parts";
 
-export const SETUP_COMMAND = "ctrlplane init --agent all";
+export const SETUP_COMMAND = "proctord init --agent all";
 const STREAM_ROWS = 50;
 const NEEDS_SHOWN = 3;
 

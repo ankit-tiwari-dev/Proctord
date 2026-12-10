@@ -1,7 +1,7 @@
 {
-  "name": "@agentdock/backend",
+  "name": "@proctord/backend",
   "version": "0.1.0",
-  "description": "AgentDock Platform Backend - read-only audit log API and WebSocket event stream",
+  "description": "Proctord Platform Backend - read-only audit log API and WebSocket event stream",
   "type": "module",
   "main": "./src/app.ts",
   "types": "./src/app.ts",

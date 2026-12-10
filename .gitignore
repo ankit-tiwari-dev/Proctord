@@ -9,11 +9,14 @@ coverage/
 # Playwright output (npm run test:e2e).
 e2e/test-results/
 e2e/playwright-report/
-# CI checks out agentdock-cli here for scripts/cli-copies.ts.
-/agentdock-cli/
+# CI checks out proctord-cli here for scripts/cli-copies.ts.
+/proctord-cli/
 *.log
 .DS_Store
 Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Local proctord state (audit.db, daemon lock and log)
+.proctord/

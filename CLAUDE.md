@@ -1,4 +1,4 @@
-# AgentDock: rules for working in this repo
+# Proctord: rules for working in this repo
 
 ## Skills
 
@@ -15,7 +15,7 @@
 - Read the real exit code: `make ci > ci.log 2>&1; echo "make ci rc=$?"`. NEVER pipe `make` into `tail`, `head` or `grep` and read that as pass or fail. Only `rc=0` is green. Delete `ci.log` afterwards; `hygiene` fails on `*.log`.
 - NEVER say a change is done without a green `make ci` and its test counts.
 - Every bug fix gets a `regression: …` test that fails before the fix and passes after.
-- Tests and browser checks use throwaway projects in a temporary folder. NEVER start the backend on a real project for a test, and NEVER write into a real project's `.ctrlplane/audit.db`.
+- Tests and browser checks use throwaway projects in a temporary folder. NEVER start the backend on a real project for a test, and NEVER write into a real project's `.proctord/audit.db`.
 - Only erasable TypeScript syntax (no `enum`, `namespace`, parameter properties). No npm dependency in `backend/` (D-15).
 
 ## Agents, commands and skills
@@ -35,8 +35,8 @@
 | `dead-weight`      | skill   | Before merge: remove what the branch left unused, fix stale docs    |
 | `merge-readiness`  | skill   | Is a PR ready to merge; report only                                 |
 | `dashboard-ui`     | skill   | Any visible dashboard change                                        |
-| `agentdock-ci`     | skill   | Before a push, or when a GitHub check fails                         |
-| `agentdock-docker` | skill   | Dockerfile, `compose.yaml`, listen address or port changes          |
+| `proctord-ci`      | skill   | Before a push, or when a GitHub check fails                         |
+| `proctord-docker`  | skill   | Dockerfile, `compose.yaml`, listen address or port changes          |
 
 - NEVER merge, approve, force-push or delete a branch unless the developer says so for that PR. NEVER post a PR comment before the developer says yes to its text.
 
@@ -56,13 +56,13 @@ When the developer corrects a mistake, fix it and add its rule here. A rule whos
 | Rule                                                                                                    | Enforced by                                                                                                               |
 | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Only erasable TypeScript                                                                                | `erasableSyntaxOnly` in `tsconfig.json` (`make typecheck`)                                                                |
-| A file copied from agentdock-cli is changed there, then updated here with `--sync`                      | `scripts/cli-copies.ts` (`npm run check:cli-copies`, CI; warns until 2026-12-05)                                          |
+| A file copied from proctord-cli is changed there, then updated here with `--sync`                       | `scripts/cli-copies.ts` (`npm run check:cli-copies`, CI; warns until 2026-12-05)                                          |
 | Tests and scripts build the CLI's tables only from `fixtures/cli-schema.sql`                            | `applyCliSchema()` / `createAuditDb()` in `backend/test/fixtures/live-view-fixture.ts`; ESLint                            |
 | The backend imports no npm package (D-15)                                                               | dependency-cruiser (`npm run check:arch`; warns until 2026-12-05)                                                         |
 | backend and frontend never import each other                                                            | dependency-cruiser (`npm run check:arch`)                                                                                 |
 | Backend layers point one way: routes → controllers → services → models → utils, config (D-17)           | dependency-cruiser `backend-layers`, `backend-controllers-below-routes`, `backend-models-stay-low` (`npm run check:arch`) |
 | No suppression comments, stubs, skipped or deleted tests, removed assertions, weakened `CONSTRAINTS.md` | `scripts/floor-guard.ts` (after each edit and in CI)                                                                      |
-| Tests never inherit the developer's `AGENTDOCK_IN_CONTAINER` or `AGENTDOCK_DEV_ORIGIN`                  | `scripts/test-env.ts`, `backend/test/integration/test-isolation.test.ts`                                                  |
+| Tests never inherit the developer's `PROCTORD_IN_CONTAINER` or `PROCTORD_DEV_ORIGIN`                    | `scripts/test-env.ts`, `backend/test/integration/test-isolation.test.ts`                                                  |
 | Tests and browser checks use throwaway projects, never a real one                                       | partly: `scripts/test-env.ts`; starting the backend on a real project is still a judgment call                            |
 | Read `make`'s real exit code; never pipe it into `tail` and call it green                               | the Stop hook runs the task-end checks itself and reads their exit codes                                                  |
 | Every bug fix gets a `regression:` test that fails before the fix                                       | nothing: judgment                                                                                                         |

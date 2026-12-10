@@ -1,11 +1,11 @@
-# AgentDock Platform
+# Proctord Platform
 
-> The local web dashboard and its read-only backend for [AgentDock](https://github.com/ankit-tiwari-dev/agentdock-cli).
+> The local web dashboard and its read-only backend for [Proctord](https://github.com/ankit-tiwari-dev/proctord-cli).
 
-[![CI](https://github.com/ankit-tiwari-dev/AgentDock/actions/workflows/ci.yml/badge.svg)](https://github.com/ankit-tiwari-dev/AgentDock/actions/workflows/ci.yml)
+[![CI](https://github.com/ankit-tiwari-dev/Proctord/actions/workflows/ci.yml/badge.svg)](https://github.com/ankit-tiwari-dev/Proctord/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.18-blue)](https://nodejs.org)
 
-The supervisor itself (hooks, policy engine, audit trail, context packs) lives in `agentdock-cli`. This repo holds the surfaces a developer looks at.
+The supervisor itself (hooks, policy engine, audit trail, context packs) lives in `proctord-cli`. This repo holds the surfaces a developer looks at.
 
 ## What is here
 
@@ -16,7 +16,7 @@ The supervisor itself (hooks, policy engine, audit trail, context packs) lives i
 
 ### Where the data comes from
 
-The backend reads `<project>/.ctrlplane/audit.db`, the file `agentdock-cli` writes on every hook call (the daemon, or the hook itself while the daemon is stopped). It opens it read-only and checks for new rows once a second. Inputs and outputs were redacted by the CLI before they were stored. The rule that decided each call is shown when the CLI stores it; audit logs from older CLI versions show "Not recorded". Why this design: [`docs/DECISIONS.md`](docs/DECISIONS.md) → D-1.
+The backend reads `<project>/.proctord/audit.db`, the file `proctord-cli` writes on every hook call (the daemon, or the hook itself while the daemon is stopped). It opens it read-only and checks for new rows once a second. Inputs and outputs were redacted by the CLI before they were stored. The rule that decided each call is shown when the CLI stores it; audit logs from older CLI versions show "Not recorded". Why this design: [`docs/DECISIONS.md`](docs/DECISIONS.md) → D-1.
 
 ## Quickstart
 
@@ -31,53 +31,53 @@ node backend/server.ts --project /path/to/your/project
 Then open <http://127.0.0.1:45820>. In the project you point at, install and start the supervisor first:
 
 ```bash
-ctrlplane init --agent claude    # or codex, opencode, all
-ctrlplane start
+proctord init --agent claude    # or codex, opencode, all
+proctord start
 ```
 
 If the project has no audit log yet, the dashboard says so and shows the path it reads.
 
 ### Settings
 
-| Variable                                 | Default        | Effect                                                                                                                                                                             |
-| ---------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--project <path>` / `AGENTDOCK_PROJECT` | current folder | The project whose `.ctrlplane/audit.db` is shown. Repeat `--project` to watch several; the sidebar then has a project picker (`docs/DECISIONS.md` → D-8).                          |
-| `AGENTDOCK_DEV_ORIGIN`                   | off            | Lets the Next.js dev server call the API, for example `http://localhost:3000`. Only a localhost or 127.0.0.1 address is accepted.                                                  |
-| `AGENTDOCK_HOST`                         | `127.0.0.1`    | The address to listen on: `127.0.0.1`, `::1`, or `0.0.0.0` / `::` only in the container image, which sets `AGENTDOCK_IN_CONTAINER=1` (see below). Anything else stops the backend. |
-| `AGENTDOCK_PORT`                         | `45820`        | The port to listen on.                                                                                                                                                             |
+| Variable                                | Default        | Effect                                                                                                                                                                            |
+| --------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--project <path>` / `PROCTORD_PROJECT` | current folder | The project whose `.proctord/audit.db` is shown. Repeat `--project` to watch several; the sidebar then has a project picker (`docs/DECISIONS.md` → D-8).                          |
+| `PROCTORD_DEV_ORIGIN`                   | off            | Lets the Next.js dev server call the API, for example `http://localhost:3000`. Only a localhost or 127.0.0.1 address is accepted.                                                 |
+| `PROCTORD_HOST`                         | `127.0.0.1`    | The address to listen on: `127.0.0.1`, `::1`, or `0.0.0.0` / `::` only in the container image, which sets `PROCTORD_IN_CONTAINER=1` (see below). Anything else stops the backend. |
+| `PROCTORD_PORT`                         | `45820`        | The port to listen on.                                                                                                                                                            |
 
 ## Run with Docker
 
 Needs only Docker. Each release publishes a signed image (D-14). Check where it came from, then run it:
 
 ```bash
-gh attestation verify oci://ghcr.io/ankit-tiwari-dev/agentdock:<version> -R ankit-tiwari-dev/AgentDock
-docker run --rm -p 127.0.0.1:45820:45820 -v /path/to/your/project:/project:ro ghcr.io/ankit-tiwari-dev/agentdock:<version>
+gh attestation verify oci://ghcr.io/ankit-tiwari-dev/proctord:<version> -R ankit-tiwari-dev/Proctord
+docker run --rm -p 127.0.0.1:45820:45820 -v /path/to/your/project:/project:ro ghcr.io/ankit-tiwari-dev/proctord:<version>
 ```
 
 Or build it yourself from a clone of this repo:
 
 ```bash
-AGENTDOCK_PROJECT_DIR=/path/to/your/project docker compose up --build
+PROCTORD_PROJECT_DIR=/path/to/your/project docker compose up --build
 ```
 
 Then open <http://127.0.0.1:45820>. Without Compose:
 
 ```bash
-docker build -t agentdock .
-docker run --rm -p 127.0.0.1:45820:45820 -v /path/to/your/project:/project:ro agentdock
+docker build -t proctord .
+docker run --rm -p 127.0.0.1:45820:45820 -v /path/to/your/project:/project:ro proctord
 ```
 
-On Windows, give the project as a Windows path, for example `-v "C:\code\my-app:/project:ro"`. Run the supervisor (`ctrlplane`) on the machine as usual; the container only reads the audit log it writes.
+On Windows, give the project as a Windows path, for example `-v "C:\code\my-app:/project:ro"`. Run the supervisor (`proctord`) on the machine as usual; the container only reads the audit log it writes.
 
-On Linux the server runs as user ID 1000, so it needs read access to the project folder and its `.ctrlplane` files. Files the CLI creates are readable by everyone by default. If your folder is private, run the container as yourself: `docker run --user "$(id -u):$(id -g)" ...`, or add `user: "1001:1001"` (your IDs) to the service in `compose.yaml`.
+On Linux the server runs as user ID 1000, so it needs read access to the project folder and its `.proctord` files. Files the CLI creates are readable by everyone by default. If your folder is private, run the container as yourself: `docker run --user "$(id -u):$(id -g)" ...`, or add `user: "1001:1001"` (your IDs) to the service in `compose.yaml`.
 
 Keep these two parts of the command as they are:
 
 - **`127.0.0.1:` in front of the port.** Inside the container the backend has to listen on every address so Docker can forward the port. Without `127.0.0.1:`, Docker publishes the port on every network your machine is on, and the `Host` check below does not stop a client on the network, which can send any `Host` header.
 - **`:ro` on the project folder.** The container cannot change your project, and the audit log can only be read this way: on Docker Desktop a writable mount of a live `audit.db` fails with `disk I/O error`.
 
-To use another port, set it once, so both sides match: `AGENTDOCK_PORT=45900 docker compose up`. With `docker run`, use `-e AGENTDOCK_PORT=45900 -p 127.0.0.1:45900:45900`. A published port that differs from the container's own is refused by the `Host` check.
+To use another port, set it once, so both sides match: `PROCTORD_PORT=45900 docker compose up`. With `docker run`, use `-e PROCTORD_PORT=45900 -p 127.0.0.1:45900:45900`. A published port that differs from the container's own is refused by the `Host` check.
 
 The image holds Node, the backend and the built dashboard, and runs as a non-root user. Compose also makes its filesystem read-only and drops all Linux capabilities. Why it works this way: [`docs/DECISIONS.md`](docs/DECISIONS.md) → D-4.
 
@@ -89,7 +89,7 @@ The backend binds to `127.0.0.1` by default and has no login. Outside the contai
 - a browser request comes from the dashboard's own origin, so other websites cannot read the API;
 - the method is GET. Anything else gets 405 and its body is never read: the dashboard only reads (D-15).
 
-It sends no CORS headers, except to the one dev origin you name with `AGENTDOCK_DEV_ORIGIN`. Requests with no `Origin` (`curl`, a script) are allowed, because any local process can already reach a local port. The dashboard page is served with a Content Security Policy that runs only its own scripts. Why no token: [`docs/DECISIONS.md`](docs/DECISIONS.md) → D-2.
+It sends no CORS headers, except to the one dev origin you name with `PROCTORD_DEV_ORIGIN`. Requests with no `Origin` (`curl`, a script) are allowed, because any local process can already reach a local port. The dashboard page is served with a Content Security Policy that runs only its own scripts. Why no token: [`docs/DECISIONS.md`](docs/DECISIONS.md) → D-2.
 
 ## Development
 
@@ -106,7 +106,7 @@ make test
 
 ```text
 backend/
-├── server.ts            starts the server: reads --project, AGENTDOCK_HOST, AGENTDOCK_PORT
+├── server.ts            starts the server: reads --project, PROCTORD_HOST, PROCTORD_PORT
 ├── src/
 │   ├── app.ts           wires the layers into one HTTP server and the event stream
 │   ├── config/          ServerConfig, the listen address and the dev origin
@@ -115,7 +115,7 @@ backend/
 │   ├── controllers/     one per endpoint group: health, projects, dashboard data, static files
 │   ├── services/        projects, the WebSocket stream, live updates, the static export
 │   ├── models/          the audit-log reader and the shapes of what it returns
-│   └── utils/           JSON responses, query parsing, the redactor copied from agentdock-cli
+│   └── utils/           JSON responses, query parsing, the redactor copied from proctord-cli
 └── test/
     ├── unit/            one module at a time, no server
     ├── integration/     a real server on a throwaway project
@@ -147,7 +147,7 @@ Each worker seeds a throwaway project from `e2e/data/audit-log.json` and starts 
 To work on the dashboard with hot reload, run two terminals:
 
 ```bash
-AGENTDOCK_DEV_ORIGIN=http://localhost:3000 node backend/server.ts --project /path/to/project
+PROCTORD_DEV_ORIGIN=http://localhost:3000 node backend/server.ts --project /path/to/project
 npm run dev --workspace frontend    # http://localhost:3000
 ```
 

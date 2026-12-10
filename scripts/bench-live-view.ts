@@ -11,9 +11,9 @@ import { parseSearchQuery, parseTimelineQuery } from "../backend/src/utils/event
 
 const source = process.argv[2];
 if (!source) throw new Error("usage: node scripts/bench-live-view.ts <audit.db>");
-const dir = mkdtempSync(join(tmpdir(), "agentdock-bench-"));
-mkdirSync(join(dir, ".ctrlplane"));
-copyFileSync(source, join(dir, ".ctrlplane", "audit.db"));
+const dir = mkdtempSync(join(tmpdir(), "proctord-bench-"));
+mkdirSync(join(dir, ".proctord"));
+copyFileSync(source, join(dir, ".proctord", "audit.db"));
 const reader = new AuditReader(dir);
 
 const search = (qs: string) => {

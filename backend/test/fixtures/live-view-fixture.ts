@@ -45,7 +45,7 @@ export interface AuditDb {
   cleanup(): void;
 }
 
-/** Which parts of today's schema an older agentdock-cli did not create yet. Every part is there by default. */
+/** Which parts of today's schema an older proctord-cli did not create yet. Every part is there by default. */
 export interface SchemaParts {
   /** `session_usage` (cost per session and model). */
   withUsage?: boolean;
@@ -70,11 +70,11 @@ export function cliTable(name: string): string {
   return m[0];
 }
 
-/** A project folder with `.ctrlplane/audit.db` laid out exactly as the CLI writes it (`fixtures/cli-schema.sql`). */
+/** A project folder with `.proctord/audit.db` laid out exactly as the CLI writes it (`fixtures/cli-schema.sql`). */
 export function createAuditDb(o: SchemaParts = {}): AuditDb {
-  const dir = mkdtempSync(join(tmpdir(), "agentdock-live-"));
-  mkdirSync(join(dir, ".ctrlplane"));
-  const dbPath = join(dir, ".ctrlplane", "audit.db");
+  const dir = mkdtempSync(join(tmpdir(), "proctord-live-"));
+  mkdirSync(join(dir, ".proctord"));
+  const dbPath = join(dir, ".proctord", "audit.db");
   const db = new DatabaseSync(dbPath);
   applyCliSchema(db, o);
 

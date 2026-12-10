@@ -1,8 +1,8 @@
 {
-  "name": "agentdock-platform",
+  "name": "proctord-platform",
   "version": "0.1.0",
   "private": true,
-  "description": "AgentDock Platform - local web dashboard and read-only backend for the agentdock-cli audit log",
+  "description": "Proctord Platform - local web dashboard and read-only backend for the proctord-cli audit log",
   "type": "module",
   "workspaces": [
     "backend",

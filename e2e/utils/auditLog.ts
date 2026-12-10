@@ -30,7 +30,7 @@ export function loadAuditLog(name = "audit-log.json"): AuditLogData {
 
 const minutesAgo = (now: number, minutes: number) => now - minutes * 60_000;
 
-/** A throwaway project whose `.ctrlplane/audit.db` holds `data`, built from the CLI's own schema. */
+/** A throwaway project whose `.proctord/audit.db` holds `data`, built from the CLI's own schema. */
 export function seedAuditLog(data: AuditLogData, now = Date.now()): AuditDb {
   const audit = createAuditDb();
   for (const session of data.sessions) {
