@@ -220,3 +220,9 @@ The approval window D-6 names now lives in `backend/src/models/audit-reader.ts` 
 **Why:** the plain-CSS dashboard looked basic and every new page meant new hand-written classes in one 1,700-line stylesheet. shadcn/ui gives a consistent, accessible component set and charts without a runtime dependency on any host: the components are source files in this repo, built into the static export like the rest.
 
 **Rules out:** a component library loaded from a CDN, a font or icon service, or any new host in the content security policy (the bundle is still served only by the backend); hand-written CSS classes for a page; editing a file in `components/ui/` without keeping it a drop-in shadcn component (change the theme tokens instead).
+
+## D-20 · macOS is tested on Node 24 only
+
+- **Decision:** CI tests on Linux and Windows with Node 22 and 24, and on macOS with Node 24 (`.github/workflows/ci.yml`). No job waits for the lint job, and a macOS job times out after 10 minutes instead of 15.
+- **Why:** GitHub runs few macOS jobs at a time per account, and this repo and the CLI run CI together, so macOS jobs queued for minutes and sometimes hit the timeout without ever getting a machine. A Node-version bug is almost never specific to one operating system, and Node 22 still runs on two of them.
+- **Cost:** a bug that appears only on macOS with Node 22 is not caught by CI.
