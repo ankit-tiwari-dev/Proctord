@@ -212,3 +212,9 @@ The approval window D-6 names now lives in `backend/src/models/audit-reader.ts` 
 **Why:** the node tests check the API and the helpers, and `check:pages` measures speed and accessibility, but nothing clicked through the dashboard: a page could break while every gate passed. The first run found I-32.
 
 **Rules out:** a browser test against a real project or a developer's running backend; locators written in a spec; a login state or `.env` (the dashboard has neither); Playwright in `backend/` (D-15 still holds: it is a root dev dependency only).
+
+## D-20 · macOS is tested on Node 24 only
+
+- **Decision:** CI tests on Linux and Windows with Node 22 and 24, and on macOS with Node 24 (`.github/workflows/ci.yml`). No job waits for the lint job, and a macOS job times out after 10 minutes instead of 15.
+- **Why:** GitHub runs few macOS jobs at a time per account, and this repo and the CLI run CI together, so macOS jobs queued for minutes and sometimes hit the timeout without ever getting a machine. A Node-version bug is almost never specific to one operating system, and Node 22 still runs on two of them.
+- **Cost:** a bug that appears only on macOS with Node 22 is not caught by CI.

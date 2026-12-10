@@ -46,14 +46,18 @@ jobs:
 
   test:
     name: test (${{ matrix.os }}, node ${{ matrix.node }})
-    needs: checks
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    # GitHub runs few macOS jobs at a time, so a queued one fails sooner and can be rerun.
+    timeout-minutes: ${{ matrix.os == 'macos-latest' && 10 || 15 }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         node: [22, 24]
+        # One macOS machine per run: Node 22 is tested on Linux and Windows (D-20).
+        exclude:
+          - os: macos-latest
+            node: 22
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -67,7 +71,6 @@ jobs:
 
   constraints:
     name: CONSTRAINTS.md (floor, coverage, architecture, pages)
-    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -104,7 +107,6 @@ jobs:
 
   e2e:
     name: e2e (Playwright, chromium)
-    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -125,7 +127,6 @@ jobs:
 
   docker:
     name: docker image (build and smoke test)
-    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
