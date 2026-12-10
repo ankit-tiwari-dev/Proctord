@@ -44,13 +44,13 @@ Status flow: FOUND → IN PROGRESS → FIXED. Each entry: symptoms, root cause, 
 - **Symptoms:** installing the extension registers no command and no sidebar.
 - **Root cause:** `extension/src/extension.ts` exports `activateExtension` but no `activate`/`deactivate`, and never calls `registerWebviewViewProvider` or `registerCommand`. `main` points at a `.ts` file with no build step, and `engines.vscode` is `^1.85`, whose runtime cannot strip types. The `run_verification` and `open_browser_dashboard` messages and the `modelProvider`, `modelName` and `backendPort` settings are declared but never handled.
 - **Fix (proposed):** decide the extension's scope first, then add a build to JavaScript, an `activate` that registers the view and commands, and a packaging ignore list.
-- **Closed:** `extension/` is removed (D-15, agentdock-cli D-17); editor work moves out of this repo.
+- **Closed:** `extension/` is removed (D-15, proctord-cli D-17); editor work moves out of this repo.
 
 ## I-7 · FIXED · The dashboard showed sample data as if it were live
 
 - **Symptoms:** the overview numbers, the seeded timeline, the verification board ("Verify" only showed an alert) and the diff view never changed.
-- **Root cause:** they were fixed HTML, and nothing in `agentdock-cli` sent events to the backend.
-- **Fix:** the Next.js dashboard shows only data from the backend. The backend reads the project's `.ctrlplane/audit.db` (the file the CLI daemon writes on every hook call) through a read-only connection, serves it at `/api/dashboard/state`, and streams new rows over `/ws/events` once a second. Panels with no backing data were removed.
+- **Root cause:** they were fixed HTML, and nothing in `proctord-cli` sent events to the backend.
+- **Fix:** the Next.js dashboard shows only data from the backend. The backend reads the project's `.proctord/audit.db` (the file the CLI daemon writes on every hook call) through a read-only connection, serves it at `/api/dashboard/state`, and streams new rows over `/ws/events` once a second. Panels with no backing data were removed.
 - **Verification:** `backend/tests/audit-reader.test.ts` (mapping, counts, polling, read-only, a stopped daemon), `backend/tests/dashboard-api.test.ts` (the endpoint and the stream). By hand: the backend started with `--project` on a project with two recorded hook calls, opened in headless Edge, showed "2 events stored" and "Live stream connected".
 
 ## I-8 · FIXED · No license file
@@ -82,15 +82,15 @@ Status flow: FOUND → IN PROGRESS → FIXED. Each entry: symptoms, root cause, 
 ## I-12 · FIXED · The audit log did not store which rule decided a tool call
 
 - **Symptoms:** the dashboard shows "Matched rule: Not recorded", and the Policies tab groups decisions by the first line of their message instead of by rule.
-- **Root cause:** the `agentdock-cli` daemon computes `matchedRuleId` for its reply but does not write it to the `events` table, which has no column for it.
-- **Fix:** agentdock-cli now writes a `rule_id` column (its own ISSUE.md → I-54). `backend/src/audit-reader.ts` reads it when the column exists and selects `NULL` otherwise, checking on every read because the CLI may add the column while the backend runs. The Policies tab groups by rule ID when there is one.
+- **Root cause:** the `proctord-cli` daemon computes `matchedRuleId` for its reply but does not write it to the `events` table, which has no column for it.
+- **Fix:** proctord-cli now writes a `rule_id` column (its own ISSUE.md → I-54). `backend/src/audit-reader.ts` reads it when the column exists and selects `NULL` otherwise, checking on every read because the CLI may add the column while the backend runs. The Policies tab groups by rule ID when there is one.
 - **Verification:** `backend/tests/audit-reader.test.ts` → `the rule that decided a call is shown when the CLI stores it` (failed before the reader change); the older tests in that file use the table without the column and still pass. `frontend/tests/events.test.ts` → `when the audit log names the rule, decisions are grouped by rule ID`.
 
 ## I-13 · FIXED · Hook calls made while the daemon was stopped never reached the dashboard
 
 - **Symptoms:** with the daemon stopped, the hooks still allow and deny (from local rules), but nothing appears on the dashboard.
 - **Root cause:** only the daemon writes `audit.db`; the hook's local fallback records nothing.
-- **Fix:** in agentdock-cli (its ISSUE.md → I-55): with no daemon running, the hook writes the call to `audit.db` itself, as the daemon would. Nothing changes here; the dashboard reads those rows like any other. It needs an agentdock-cli version with that fix.
+- **Fix:** in proctord-cli (its ISSUE.md → I-55): with no daemon running, the hook writes the call to `audit.db` itself, as the daemon would. Nothing changes here; the dashboard reads those rows like any other. It needs an proctord-cli version with that fix.
 
 ## I-14 · FIXED · The dashboard loads its fonts from Google
 
@@ -112,11 +112,11 @@ Status flow: FOUND → IN PROGRESS → FIXED. Each entry: symptoms, root cause, 
 - **Root cause:** `eslint`, `@eslint/config-array` and `@typescript-eslint/typescript-estree` require `minimatch ^10`, even in their latest releases; the fix is in 11.0.1. It is a development dependency only: it runs inside the linter, on glob patterns this repo writes, and is not part of what ships.
 - **Fix (waiting):** none yet. It clears when those packages move to minimatch 11, and Dependabot will propose that update. Forcing 11 with an npm `overrides` entry would run the linters on a major version they were not tested with. The alert stays open rather than dismissed, so it is not forgotten.
 
-## I-17 · FIXED · `AGENTDOCK_HOST=0.0.0.0` outside Docker put the API on the network
+## I-17 · FIXED · `PROCTORD_HOST=0.0.0.0` outside Docker put the API on the network
 
 - **Symptoms:** a request to the machine's LAN address with `Host: 127.0.0.1:<port>` returned the full audit log, and POSTs without an `Origin` started supervisor runs and wrote settings.
 - **Root cause:** `parseListenAddress` in `backend/src/server.ts` accepted the wildcard addresses anywhere, and the `Host` check only stops browsers.
-- **Fix:** `0.0.0.0` and `::` need `AGENTDOCK_IN_CONTAINER=1`, which the Dockerfile sets; otherwise the backend does not start. Outside a container a connection from anything but loopback is closed.
+- **Fix:** `0.0.0.0` and `::` need `PROCTORD_IN_CONTAINER=1`, which the Dockerfile sets; otherwise the backend does not start. Outside a container a connection from anything but loopback is closed.
 - **Verification:** `backend/tests/listen-address.test.ts`. `npm run docker:smoke` was not run locally.
 
 ## I-18 · FIXED · A waiting approval dropped out of "Needs you" after 500 newer events
@@ -126,11 +126,11 @@ Status flow: FOUND → IN PROGRESS → FIXED. Each entry: symptoms, root cause, 
 - **Fix:** `snapshot()` reads the 15-minute window with its own query into `approvals: { windowMs, events }`; `APPROVAL_WINDOW_MS` now lives in `audit-reader.ts` and reaches the browser as `approvals.windowMs`.
 - **Verification:** `regression:` tests in `backend/tests/audit-reader.test.ts` and `frontend/tests/pages.test.ts`.
 
-## I-19 · FIXED · An empty or relative `CTRLPLANE_HOME` let the project choose the supervisor and where the key goes
+## I-19 · FIXED · An empty or relative `PROCTORD_HOME` let the project choose the supervisor and where the key goes
 
-- **Symptoms:** with `CTRLPLANE_HOME` set to `""` or `.ctrlplane`, an agent-written `supervisor.json` turned the supervisor on and the saved key was sent to a URL the agent chose.
+- **Symptoms:** with `PROCTORD_HOME` set to `""` or `.proctord`, an agent-written `supervisor.json` turned the supervisor on and the saved key was sent to a URL the agent chose.
 - **Root cause:** `backend/src/provider-resolver.ts` and the copied `supervisor-config.ts` used `??`, and nothing refused a relative path.
-- **Fix:** `supervisorHome()` treats empty as `~/.ctrlplane` and refuses a relative home or one inside a `--project` folder (`CONFIG_INVALID`); `supervisor-config.ts` is synced from agentdock-cli.
+- **Fix:** `supervisorHome()` treats empty as `~/.proctord` and refuses a relative home or one inside a `--project` folder (`CONFIG_INVALID`); `supervisor-config.ts` is synced from proctord-cli.
 - **Verification:** `backend/tests/supervisor-relative-home.test.ts`.
 - **Since D-15:** the supervisor settings and keys are no longer read; `provider-resolver.ts`, `supervisor-config.ts` and the test are removed.
 
@@ -168,15 +168,15 @@ Status flow: FOUND → IN PROGRESS → FIXED. Each entry: symptoms, root cause, 
 ## I-24 · FIXED · The extension offered a key box whose keys nothing read
 
 - **Symptoms:** the sidebar stored a key in VS Code SecretStorage and said "saved to the OS keychain"; the backend reads keys only from the keychain, through the CLI.
-- **Root cause:** `extension/src/sidebar-provider.ts` and `secret-manager.ts` predate D-9 and agentdock-cli D-13.
-- **Fix:** the key box, its message and `secret-manager.ts` are removed; the sidebar points to `ctrlplane supervisor set-key`. The extension still cannot load (I-6), so no key was ever stored.
+- **Root cause:** `extension/src/sidebar-provider.ts` and `secret-manager.ts` predate D-9 and proctord-cli D-13.
+- **Fix:** the key box, its message and `secret-manager.ts` are removed; the sidebar points to `proctord supervisor set-key`. The extension still cannot load (I-6), so no key was ever stored.
 - **Verification:** two `regression:` tests in `extension/tests/extension.test.ts`.
 
 ## I-25 · FIXED · The copied `token-pricing.ts` kept a quadratic regex the CLI had fixed
 
-- **Symptoms:** `backend/src/token-pricing.ts` still had `.replace(/@.*$/, "")` after agentdock-cli replaced it (4d20642), reachable through `/api/cost/calculate` with a model name of up to 1 MB.
-- **Root cause:** files copied from agentdock-cli were updated by hand when someone remembered.
-- **Fix:** `scripts/cli-copies.ts` lists every copy, fails when one differs from agentdock-cli `main`, and `--sync` is the only way to update them. The file itself was later deleted with its route (I-23).
+- **Symptoms:** `backend/src/token-pricing.ts` still had `.replace(/@.*$/, "")` after proctord-cli replaced it (4d20642), reachable through `/api/cost/calculate` with a model name of up to 1 MB.
+- **Root cause:** files copied from proctord-cli were updated by hand when someone remembered.
+- **Fix:** `scripts/cli-copies.ts` lists every copy, fails when one differs from proctord-cli `main`, and `--sync` is the only way to update them. The file itself was later deleted with its route (I-23).
 - **Verification:** `scripts/tests/cli-copies.test.ts`; `npm run check:cli-copies` in CI.
 
 ## I-26 · FIXED · Every new audit row started its own three-request refresh

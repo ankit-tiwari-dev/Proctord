@@ -4,13 +4,13 @@ import { request } from "node:http";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { AgentDockBackendServer } from "../../src/app.ts";
+import { ProctordBackendServer } from "../../src/app.ts";
 import { createAuditDb, type AuditDb } from "../fixtures/live-view-fixture.ts";
 
 type Listed = { projects: { id: string; projectPath: string }[] };
 
 async function withServer(dirs: string[], run: (base: string, ids: string[], port: number) => Promise<void>) {
-  const server = new AgentDockBackendServer({ port: 0, projectPaths: dirs });
+  const server = new ProctordBackendServer({ port: 0, projectPaths: dirs });
   const { port } = await server.start();
   try {
     const base = `http://127.0.0.1:${port}`;

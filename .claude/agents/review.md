@@ -32,10 +32,10 @@ For each changed function, read the whole function, its callers (`grep -rn "<nam
 **Security (D-2, I-1 to I-5, I-11)**
 
 - Every route and the WebSocket upgrade still go through the `Host` and `Origin` checks. A POST still needs `application/json`.
-- No new CORS header, except for the `AGENTDOCK_DEV_ORIGIN` path.
+- No new CORS header, except for the `PROCTORD_DEV_ORIGIN` path.
 - No `dangerouslySetInnerHTML`, `innerHTML`, `outerHTML` or `insertAdjacentHTML`.
 - The CSP in `backend/src/services/static-files.ts` gains no host.
-- The audit log stays read-only. Nothing writes to `.ctrlplane/`.
+- The audit log stays read-only. Nothing writes to `.proctord/`.
 - No secret, token or full tool input in a log line or an error message.
 
 **Correctness**

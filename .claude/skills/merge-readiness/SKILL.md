@@ -1,6 +1,6 @@
 ---
 name: merge-readiness
-description: Use when asked whether an AgentDock PR is ready to merge. Report-only check of CI on the head commit, conflicts with main now and for every stacked PR above it, D- and I-number clashes across open PRs, and the merge method to use. Never merges.
+description: Use when asked whether an Proctord PR is ready to merge. Report-only check of CI on the head commit, conflicts with main now and for every stacked PR above it, D- and I-number clashes across open PRs, and the merge method to use. Never merges.
 argument-hint: <pr-number or URL>
 ---
 
@@ -30,7 +30,7 @@ gh api repos/{owner}/{repo}/commits/<headRefOid>/check-runs --jq '.check_runs[] 
 ```
 
 - Every check finished and passed on `headRefOid`, not on an older commit: `OK`.
-- A check still running: `WARN`, wait. A failed check: `BLOCK`; name it and point at the `agentdock-ci` skill.
+- A check still running: `WARN`, wait. A failed check: `BLOCK`; name it and point at the `proctord-ci` skill.
 - A required review missing, or approved on an older commit when the repo dismisses stale approvals: `BLOCK`.
 
 ## 3. Conflicts with the base now

@@ -24,10 +24,10 @@ test("foreignImports lists every import that is not a node: built-in", () => {
 });
 
 test("regression: a copy that missed an upstream fix fails, --sync repairs it, and a package import cannot be copied", () => {
-  // A token-pricing copy kept a quadratic regex for weeks after agentdock-cli fixed it (4d20642).
+  // A token-pricing copy kept a quadratic regex for weeks after proctord-cli fixed it (4d20642).
   const dir = mkdtempSync(join(tmpdir(), "cli-copies-"));
-  const cli = join(dir, "agentdock-cli");
-  const dock = join(dir, "agentdock");
+  const cli = join(dir, "proctord-cli");
+  const dock = join(dir, "proctord");
   const git = (...args: string[]) => execFileSync("git", ["-C", cli, ...args], { stdio: "ignore" });
   try {
     mkdirSync(cli);

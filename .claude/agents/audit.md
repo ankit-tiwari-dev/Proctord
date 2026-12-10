@@ -26,13 +26,13 @@ Today that gives `backend/src`, `frontend/src/app`, `frontend/src/components`, `
 
 For each module, read every file in it, then its tests (`<workspace>/tests/`). Look for:
 
-| Kind     | What to look for                                                                                                                              |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Security | a route or upgrade that skips the `Host`/`Origin` checks; HTML built from data; a CSP host added; a write to `.ctrlplane/`; a secret in a log |
-| Bug      | an uncaught throw in a request handler; a timer, socket or database left open on `stop()`; wrong time or path handling across OSes            |
-| Dead     | an export with no caller (`grep -rn "<name>"` across all workspaces and tests); a message type or setting nobody reads                        |
-| Docs     | `README.md`, `docs/DECISIONS.md` or `ISSUE.md` saying something the code does not do                                                          |
-| Tests    | a behaviour with no test; a test that cannot fail; a test without cleanup in `finally`                                                        |
+| Kind     | What to look for                                                                                                                             |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Security | a route or upgrade that skips the `Host`/`Origin` checks; HTML built from data; a CSP host added; a write to `.proctord/`; a secret in a log |
+| Bug      | an uncaught throw in a request handler; a timer, socket or database left open on `stop()`; wrong time or path handling across OSes           |
+| Dead     | an export with no caller (`grep -rn "<name>"` across all workspaces and tests); a message type or setting nobody reads                       |
+| Docs     | `README.md`, `docs/DECISIONS.md` or `ISSUE.md` saying something the code does not do                                                         |
+| Tests    | a behaviour with no test; a test that cannot fail; a test without cleanup in `finally`                                                       |
 
 Prove each finding from the code before you write it: the `file:line`, and the grep or command that shows it. Drop anything you cannot prove, or mark it `[inferred]`.
 

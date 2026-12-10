@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { request } from "node:http";
-import { AgentDockBackendServer } from "../../src/app.ts";
+import { ProctordBackendServer } from "../../src/app.ts";
 import { parseDevOrigin } from "../../src/config/server-config.ts";
 
 function call(port: number, method: string, path: string, origin: string, body?: string, site?: string) {
@@ -26,7 +26,7 @@ function call(port: number, method: string, path: string, origin: string, body?:
 }
 
 async function withServer(devOrigin: string | undefined, fn: (port: number) => Promise<void>) {
-  const server = new AgentDockBackendServer({ port: 0, devOrigin });
+  const server = new ProctordBackendServer({ port: 0, devOrigin });
   const { port } = await server.start();
   try {
     await fn(port);

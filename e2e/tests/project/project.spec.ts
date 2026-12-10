@@ -14,8 +14,8 @@ test.describe("project", { tag: ["@regression", "@project"] }, () => {
 
   test("a connect command is copied to the clipboard", async ({ allPages, page }) => {
     const { projectPage } = allPages;
-    await projectPage.copyCommand("ctrlplane init --agent codex");
+    await projectPage.copyCommand("proctord init --agent codex");
     await expect(projectPage.toast).toHaveText(/Command copied\./);
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("ctrlplane init --agent codex");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("proctord init --agent codex");
   });
 });

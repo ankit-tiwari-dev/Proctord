@@ -14,11 +14,11 @@ function readAudit(res: ServerResponse, route: string, read: () => [number, unkn
     sendJson(res, status, body);
   } catch (err) {
     const code = err instanceof AuditReadError ? err.code : "unknown";
-    console.error(`AgentDock Backend: ${route} read failed, code=${code}`);
+    console.error(`Proctord Backend: ${route} read failed, code=${code}`);
     if (reportSchema && err instanceof AuditReadError && err.schemaMismatch) {
       sendJson(res, 503, {
         error:
-          "The audit database is missing a table or column this dashboard reads. Update agentdock-cli and AgentDock to matching versions.",
+          "The audit database is missing a table or column this dashboard reads. Update proctord-cli and Proctord to matching versions.",
         code: "SCHEMA_MISMATCH",
       });
       return;

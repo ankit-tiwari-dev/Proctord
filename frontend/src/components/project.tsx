@@ -49,7 +49,7 @@ export default function Project({
               ) : source ? (
                 <>
                   <span className="pg-warn">Not found</span> at <code>{source.databasePath}</code>. Run{" "}
-                  <code>ctrlplane init</code> and <code>ctrlplane start</code> in that project, or restart the backend
+                  <code>proctord init</code> and <code>proctord start</code> in that project, or restart the backend
                   with <code>--project &lt;path&gt;</code>.
                 </>
               ) : (
@@ -81,11 +81,11 @@ export default function Project({
         <section className="pg-box pg-howto" aria-labelledby="pg-connect" data-testid="connect-agent">
           <h2 id="pg-connect">Connect an agent</h2>
           <p>
-            Run one of these in the project folder. It installs AgentDock&apos;s hooks into that agent&apos;s settings
+            Run one of these in the project folder. It installs Proctord&apos;s hooks into that agent&apos;s settings
             for this project only.
           </p>
           {AGENTS.map(([label, agent]) => (
-            <CommandLine key={agent} label={label} command={`ctrlplane init --agent ${agent}`} onCopy={onCopy} />
+            <CommandLine key={agent} label={label} command={`proctord init --agent ${agent}`} onCopy={onCopy} />
           ))}
         </section>
       </div>

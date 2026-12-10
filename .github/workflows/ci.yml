@@ -90,14 +90,14 @@ jobs:
           CONSTRAINTS_EXCEPTION_APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'exception-approved') && '1' || '' }}
       - run: npm run check:coverage
       - run: npm run check:arch
-      - name: check out agentdock-cli for the copied-file check
+      - name: check out proctord-cli for the copied-file check
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: ankit-tiwari-dev/agentdock-cli
+          repository: ankit-tiwari-dev/proctord-cli
           ref: main
-          path: agentdock-cli
+          path: proctord-cli
           persist-credentials: false
-      - run: npm run check:cli-copies -- --cli agentdock-cli
+      - run: npm run check:cli-copies -- --cli proctord-cli
       - name: build the dashboard for the page check
         run: npm run build
         env:

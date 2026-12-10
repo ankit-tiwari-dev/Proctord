@@ -1,6 +1,6 @@
 ---
 name: feature
-description: Use when adding or changing a feature in the AgentDock dashboard or backend. Plans small steps, waits for approval, writes tests first, implements, runs make ci, and records a DECISIONS entry when a design choice is made.
+description: Use when adding or changing a feature in the Proctord dashboard or backend. Plans small steps, waits for approval, writes tests first, implements, runs make ci, and records a DECISIONS entry when a design choice is made.
 argument-hint: <what the feature should do>
 ---
 
@@ -13,7 +13,7 @@ The order matters: plan, approval, tests, code, gates, docs. Do not skip ahead.
 - `CLAUDE.md`, `.claude/docs/rules.md`, and the open items in `ISSUE.md`.
 - Every `docs/DECISIONS.md` entry the feature touches. A feature that would reverse a decision needs the developer's yes and a new entry.
 - How the repo already does the nearest job. Trace it end to end, for example: audit log → `backend/src/models/audit-reader.ts` → `backend/src/routes/index.ts` route → `frontend/src/lib/events.ts` → `frontend/src/components/<page>.tsx`. Reuse that helper or endpoint before adding one.
-- For dashboard UI, load the `dashboard-ui` skill. For Docker or listen-address changes, load `agentdock-docker`.
+- For dashboard UI, load the `dashboard-ui` skill. For Docker or listen-address changes, load `proctord-docker`.
 
 ## 2. Write the plan
 
@@ -32,7 +32,7 @@ Not doing: <what stays out of scope>
 
 - A new endpoint states its method, path, `?project=` handling (D-8), request and response JSON, and its error codes.
 - A new endpoint or page passes the same `Host`/`Origin` checks as the rest (D-2). Say how.
-- Anything that would write to `.ctrlplane/` is out: the backend reads the audit log only (D-1).
+- Anything that would write to `.proctord/` is out: the backend reads the audit log only (D-1).
 - If a choice has more than one fair answer, run the `brainstorm` agent first and put its recommendation in the plan.
 
 **Stop and wait for the developer's approval of the plan.** After a yes, run all the steps without pausing, unless something destructive or outside the plan comes up.

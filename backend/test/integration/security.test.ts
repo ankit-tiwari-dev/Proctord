@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { request } from "node:http";
-import { AgentDockBackendServer } from "../../src/app.ts";
+import { ProctordBackendServer } from "../../src/app.ts";
 
 interface SendOptions {
   method: string;
@@ -61,7 +61,7 @@ function upgrade(port: number, path: string, origin?: string, extra: Record<stri
 }
 
 async function withServer(run: (port: number) => Promise<void>): Promise<void> {
-  const server = new AgentDockBackendServer({ port: 0 });
+  const server = new ProctordBackendServer({ port: 0 });
   const { port } = await server.start();
   try {
     await run(port);

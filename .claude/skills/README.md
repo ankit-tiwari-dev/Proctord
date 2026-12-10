@@ -4,8 +4,8 @@ Claude Code loads each folder here that holds a `SKILL.md` and uses it when the 
 
 ## Written for this repo
 
-- `agentdock-ci`: every GitHub check, the local command that reproduces it, and the rules CI enforces.
-- `agentdock-docker`: running and testing the container, and the settings that must not change.
+- `proctord-ci`: every GitHub check, the local command that reproduces it, and the rules CI enforces.
+- `proctord-docker`: running and testing the container, and the settings that must not change.
 - `feature`: building a feature in small approved steps, tests first, through `make ci` and the docs.
 - `pr-review`: reviewing a GitHub pull request with `gh`; comments are posted only after the developer says yes.
 - `dead-weight`: before merge, removing code the branch left unused and fixing docs that now contradict the code.

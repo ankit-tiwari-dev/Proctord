@@ -1,7 +1,7 @@
-# The AgentDock dashboard and its backend, reading one project's audit log.
-# Build:  docker build -t agentdock .
-# Run:    docker run --rm -p 127.0.0.1:45820:45820 -v /path/to/project:/project:ro agentdock
-# Or:     AGENTDOCK_PROJECT_DIR=/path/to/project docker compose up --build
+# The Proctord dashboard and its backend, reading one project's audit log.
+# Build:  docker build -t proctord .
+# Run:    docker run --rm -p 127.0.0.1:45820:45820 -v /path/to/project:/project:ro proctord
+# Or:     PROCTORD_PROJECT_DIR=/path/to/project docker compose up --build
 # Why the port is published to 127.0.0.1 and the project mounted read-only: docs/DECISIONS.md, D-4.
 
 # Stage 1: build the dashboard into frontend/out. Nothing from this stage ships except that folder.
@@ -23,10 +23,10 @@ FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea
 RUN apk upgrade --no-cache
 WORKDIR /app
 ENV NODE_ENV=production \
-    AGENTDOCK_PROJECT=/project \
-    AGENTDOCK_HOST=0.0.0.0 \
-    AGENTDOCK_PORT=45820 \
-    AGENTDOCK_IN_CONTAINER=1
+    PROCTORD_PROJECT=/project \
+    PROCTORD_HOST=0.0.0.0 \
+    PROCTORD_PORT=45820 \
+    PROCTORD_IN_CONTAINER=1
 COPY --chown=root:root package.json ./
 COPY --chown=root:root backend/package.json backend/
 COPY --chown=root:root backend/server.ts backend/
@@ -37,5 +37,5 @@ USER node
 EXPOSE 45820
 # fetch() sends Host: 127.0.0.1:<port>, which the backend's Host check accepts.
 HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
-  CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.AGENTDOCK_PORT}/api/health`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+  CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.PROCTORD_PORT}/api/health`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 CMD ["node", "backend/server.ts"]

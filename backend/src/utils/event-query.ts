@@ -3,7 +3,7 @@
  * message is fixed text: it never repeats what the client sent, because a user may paste a secret into the search box.
  */
 
-/** The agent names agentdock-cli writes to `sessions.agent_type`. */
+/** The agent names proctord-cli writes to `sessions.agent_type`. */
 export const AGENT_TYPES = ["claude-code", "codex", "opencode", "cursor", "gemini", "custom"] as const;
 export const VERDICTS = ["ALLOW", "DENY", "INSTRUCT", "REQUIRE_MANUAL_APPROVAL"] as const;
 export const QUERY_LIMITS = {

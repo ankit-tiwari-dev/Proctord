@@ -2,9 +2,9 @@
 // A missing value is never shown as $0 or 0 tokens: a zero would claim something was measured.
 import { type DashboardSession, type DashboardSnapshot, agentLabel } from "./events.ts";
 
-export const COST_HELP = "Cost is recorded each time Claude Code stops, while the ctrlplane daemon is running.";
+export const COST_HELP = "Cost is recorded each time Claude Code stops, while the proctord daemon is running.";
 export const OLD_CLI_TEXT = "Cost not recorded: update the CLI";
-export const OLD_CLI_HELP = "Cost needs ctrlplane 0.3.0 or later.";
+export const OLD_CLI_HELP = "Cost needs proctord 0.3.0 or later.";
 export const ESTIMATED_SESSION = "A model in this session is not in the price list, so its cost uses a fallback price.";
 export const ESTIMATED_PROJECT =
   "A model in some sessions is not in the price list, so part of this cost uses a fallback price.";

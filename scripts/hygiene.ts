@@ -1,4 +1,4 @@
-// Adapted from agentdock-cli scripts/hygiene.ts at commit 469ae10: workspaces sit at the repo root here, not under packages/.
+// Adapted from proctord-cli scripts/hygiene.ts at commit 469ae10: workspaces sit at the repo root here, not under packages/.
 
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -33,7 +33,7 @@ const PLANNING_REFERENCES: Array<[RegExp, string]> = [
 const ARTIFACT_PATTERNS: RegExp[] = [
   /\.(vsix|tsbuildinfo|db|db-wal|db-shm|log)$/,
   /(^|\/)(node_modules|dist|build)\//,
-  /(^|\/)\.ctrlplane\/(blobs\/|daemon\.lock$)/,
+  /(^|\/)\.proctord\/(blobs\/|daemon\.lock$)/,
   /(^|\/)\.env(\.(?!example$)[^/]+)?$/,
 ];
 

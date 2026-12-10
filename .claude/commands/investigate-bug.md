@@ -16,13 +16,13 @@ Do not guess from code first. Find what the data says, then find the stage where
 
 ## 2. Get the ground truth
 
-Every value the dashboard shows comes from one chain: `<project>/.ctrlplane/audit.db` → `backend/src/models/audit-reader.ts` → `/api/dashboard/state` and `/ws/events` → `frontend/src/lib/events.ts` → the page component. Check the start of the chain first.
+Every value the dashboard shows comes from one chain: `<project>/.proctord/audit.db` → `backend/src/models/audit-reader.ts` → `/api/dashboard/state` and `/ws/events` → `frontend/src/lib/events.ts` → the page component. Check the start of the chain first.
 
 **The audit log, read-only.** Never open it for writing.
 
 ```bash
 node --input-type=module -e "import { DatabaseSync } from 'node:sqlite'; const db = new DatabaseSync(process.argv[1], { readOnly: true }); console.table(db.prepare(process.argv[2]).all()); db.close();" \
-  "<project>/.ctrlplane/audit.db" \
+  "<project>/.proctord/audit.db" \
   "SELECT id, session_id, event_type, tool_name, policy_verdict, created_at FROM events ORDER BY rowid DESC LIMIT 20"
 ```
 
@@ -50,11 +50,11 @@ Compare each stage with the one before it:
 | Dashboard logic | the helper in `frontend/src/lib/events.ts` returns the right value | `frontend/src/lib/events.ts`         |
 | Page            | the component shows what the helper returned                       | `frontend/src/components/*.tsx`      |
 
-The first stage that is wrong holds the bug. If the audit log itself is wrong, the bug is in `agentdock-cli`: say so and stop.
+The first stage that is wrong holds the bug. If the audit log itself is wrong, the bug is in `proctord-cli`: say so and stop.
 
 ## 4. Reproduce on a throwaway project
 
-- Build a temporary folder with its own `.ctrlplane/audit.db`, using `createAuditDb()` from `backend/test/fixtures/live-view-fixture.ts`, and the rows that trigger the bug.
+- Build a temporary folder with its own `.proctord/audit.db`, using `createAuditDb()` from `backend/test/fixtures/live-view-fixture.ts`, and the rows that trigger the bug.
 - Never write into a real project's audit log, and never start the backend with `--project` on a real project to test a fix.
 - For a page bug, start the backend on the throwaway project and use the `webapp-testing` skill.
 

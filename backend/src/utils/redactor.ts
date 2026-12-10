@@ -1,4 +1,4 @@
-// Copied from agentdock-cli packages/storage/src/redactor.ts at commit 515ab3c. Update it with node scripts/cli-copies.ts --sync, never by hand.
+// Copied from proctord-cli packages/storage/src/redactor.ts at commit 515ab3c. Update it with node scripts/cli-copies.ts --sync, never by hand.
 
 export interface RedactionResult {
   sanitized: string;

@@ -1,6 +1,6 @@
 ---
 name: dashboard-ui
-description: Use when adding or changing anything visible in the AgentDock dashboard (frontend/src/app/styles.css or frontend/src/components), such as a page, card, list, button, colour or layout. The dashboard's own design system - colour variables, type, ad-/ov-/pg- classes, page patterns, phone rules and CSP limits. Keep the existing look; reuse classes before adding new ones.
+description: Use when adding or changing anything visible in the Proctord dashboard (frontend/src/app/styles.css or frontend/src/components), such as a page, card, list, button, colour or layout. The dashboard's own design system - colour variables, type, ad-/ov-/pg- classes, page patterns, phone rules and CSP limits. Keep the existing look; reuse classes before adding new ones.
 ---
 
 # The dashboard's design system

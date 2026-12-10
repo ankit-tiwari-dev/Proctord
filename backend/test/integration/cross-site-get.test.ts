@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { request } from "node:http";
-import { AgentDockBackendServer } from "../../src/app.ts";
+import { ProctordBackendServer } from "../../src/app.ts";
 import { createAuditDb } from "../fixtures/live-view-fixture.ts";
 
 interface Harness {
@@ -26,7 +26,7 @@ async function withBackend(run: (h: Harness) => Promise<void>): Promise<void> {
   const audit = createAuditDb();
   audit.seedSession("s1");
   audit.seedEvent("s1");
-  const server = new AgentDockBackendServer({ port: 0, projectPaths: [audit.dir] });
+  const server = new ProctordBackendServer({ port: 0, projectPaths: [audit.dir] });
   const { port } = await server.start();
   try {
     const base = `http://127.0.0.1:${port}`;

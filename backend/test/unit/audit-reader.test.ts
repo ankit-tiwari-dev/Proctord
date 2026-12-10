@@ -8,9 +8,9 @@ import { AuditReader } from "../../src/models/audit-reader.ts";
 import { applyCliSchema, createAuditDb } from "../fixtures/live-view-fixture.ts";
 
 function project() {
-  const dir = mkdtempSync(join(tmpdir(), "agentdock-audit-"));
-  mkdirSync(join(dir, ".ctrlplane"));
-  const writer = new DatabaseSync(join(dir, ".ctrlplane", "audit.db"));
+  const dir = mkdtempSync(join(tmpdir(), "proctord-audit-"));
+  mkdirSync(join(dir, ".proctord"));
+  const writer = new DatabaseSync(join(dir, ".proctord", "audit.db"));
   // An older CLI's log: no rule_id and no session_usage yet (the rule_id test below adds the column).
   applyCliSchema(writer, { withRuleId: false, withUsage: false, withCreatedAtIndex: false });
   let seq = 0;
@@ -32,11 +32,11 @@ function project() {
 }
 
 test("a project without an audit database gives an empty, clearly unavailable snapshot", () => {
-  const dir = mkdtempSync(join(tmpdir(), "agentdock-noaudit-"));
+  const dir = mkdtempSync(join(tmpdir(), "proctord-noaudit-"));
   try {
     const snap = new AuditReader(dir).snapshot();
     assert.equal(snap.source.available, false);
-    assert.equal(snap.source.databasePath, join(dir, ".ctrlplane", "audit.db"));
+    assert.equal(snap.source.databasePath, join(dir, ".proctord", "audit.db"));
     assert.deepEqual(snap.events, []);
     assert.equal(snap.counts.totalEvents, 0);
   } finally {
@@ -131,9 +131,9 @@ test("the reader can never change the audit database", () => {
 });
 
 test("a database file without the CLI's tables is shown as empty instead of crashing", () => {
-  const dir = mkdtempSync(join(tmpdir(), "agentdock-halfdb-"));
-  mkdirSync(join(dir, ".ctrlplane"));
-  new DatabaseSync(join(dir, ".ctrlplane", "audit.db")).close();
+  const dir = mkdtempSync(join(tmpdir(), "proctord-halfdb-"));
+  mkdirSync(join(dir, ".proctord"));
+  new DatabaseSync(join(dir, ".proctord", "audit.db")).close();
   const reader = new AuditReader(dir);
   try {
     assert.equal(reader.snapshot().counts.totalEvents, 0);
@@ -148,7 +148,7 @@ test("history stays readable after the daemon has stopped and closed the databas
   const p = project();
   p.addSession("s1", "completed", 1, 5);
   p.addEvent("s1", "pre_tool", "DENY", "blocked", 2);
-  // Closing the last writer checkpoints the WAL and removes its side files, as when `ctrlplane stop` runs.
+  // Closing the last writer checkpoints the WAL and removes its side files, as when `proctord stop` runs.
   p.writer.close();
   const reader = new AuditReader(p.dir);
   try {
@@ -163,7 +163,7 @@ test("the rule that decided a call is shown when the CLI stores it", () => {
   const p = project();
   const reader = new AuditReader(p.dir);
   try {
-    // Newer agentdock-cli versions add this column; older audit logs do not have it (the tests above).
+    // Newer proctord-cli versions add this column; older audit logs do not have it (the tests above).
     p.writer.exec("ALTER TABLE events ADD COLUMN rule_id TEXT;");
     p.addSession("s1", "active", 1);
     p.addEvent("s1", "pre_tool", "DENY", "Recursive delete", 2);

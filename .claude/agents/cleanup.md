@@ -12,7 +12,7 @@ Use `fix` instead when the developer reports a new bug. Use `audit` to find new 
 
 - If the developer names one (`I-<n>`), take it.
 - Otherwise list the open items (`grep -n "· FOUND ·\|· IN PROGRESS ·" ISSUE.md`) and propose one, with a reason. Wait for a yes.
-- Skip an item marked as waiting on something outside this repo (for example a dependency release or an `agentdock-cli` change). Say why.
+- Skip an item marked as waiting on something outside this repo (for example a dependency release or an `proctord-cli` change). Say why.
 
 ## 2. Check it still applies
 
