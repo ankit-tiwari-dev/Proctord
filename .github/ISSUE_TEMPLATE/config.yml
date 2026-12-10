@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a vulnerability privately
+    url: https://github.com/ankit-tiwari-dev/Proctord/security/advisories/new
+    about: Another site reading the dashboard, or a secret shown unredacted. Do not open a public issue for these.
+  - name: The proctord CLI
+    url: https://github.com/ankit-tiwari-dev/proctord-cli/issues
+    about: A call that was blocked or allowed by mistake, or a CLI command, belongs in the CLI's repository.
