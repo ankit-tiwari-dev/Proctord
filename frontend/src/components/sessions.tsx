@@ -702,7 +702,7 @@ function Steps({
                     aria-pressed={event.id === selectedId}
                     onClick={() => onSelect(event)}
                     className={cn(
-                      "grid w-full grid-cols-[62px_minmax(0,1fr)_auto] items-center gap-x-2.5 px-4 py-1 text-left font-mono text-xs hover:bg-accent/50 md:grid-cols-[62px_64px_122px_minmax(0,1fr)_minmax(0,170px)]",
+                      "grid min-h-[24px] w-full grid-cols-[62px_minmax(0,1fr)_auto] items-center gap-x-2.5 px-4 py-1 text-left font-mono text-xs hover:bg-accent/50 md:grid-cols-[62px_64px_122px_minmax(0,1fr)_minmax(0,170px)]",
                       event.id === selectedId && "bg-accent",
                       hit && "shadow-[inset_2px_0_0_var(--verdict-ask)]",
                     )}

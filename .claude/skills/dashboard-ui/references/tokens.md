@@ -23,6 +23,10 @@ Defined twice in `frontend/src/app/tailwind.css`: light values in `:root`, dark 
 | `faint`            | the quietest text: times, counts after a title, hints |
 | `primary`          | the one main action, the current nav item, links      |
 
+Every text token keeps 4.5:1 contrast on `background`, `card`, `sidebar` and the `verdict-*-soft` tints; `npm run check:pages` fails on less. A selected row or nav item marks itself with the exact class `bg-accent` or `bg-sidebar-accent`: in the dark theme `tailwind.css` brightens `muted-foreground` and `faint` inside it, so keep that class name for selected states.
+
+Sizes in `rem` are 13/16 of their usual size, because the root font is 13px: `min-h-6` is 19.5px. A click target needs at least 24px, so write it in pixels (`min-h-[24px]`).
+
 ## Meaning
 
 | Token                                                | Use                                           |

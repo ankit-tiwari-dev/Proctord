@@ -3,6 +3,7 @@ import {
   contentSecurityPolicy,
   contentType,
   decodePath,
+  encodeBody,
   findExportFile,
 } from "../services/static-files.ts";
 import { sendJson } from "../utils/http.ts";
@@ -37,6 +38,10 @@ export function serveDashboardFile(ctx: RequestContext): void {
     headers["Content-Security-Policy"] = contentSecurityPolicy(file.body.toString("utf8"), ctx.port);
     headers["Referrer-Policy"] = "no-referrer";
   }
+  const sent = encodeBody(file.body, type, ctx.req.headers["accept-encoding"]);
+  if (sent.gzip) headers["Content-Encoding"] = "gzip";
+  headers["Vary"] = "Accept-Encoding";
+  headers["Content-Length"] = String(sent.body.length);
   res.writeHead(200, headers);
-  res.end(file.body);
+  res.end(sent.body);
 }

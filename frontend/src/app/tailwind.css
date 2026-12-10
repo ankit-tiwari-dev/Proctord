@@ -37,7 +37,7 @@
   --chart-3: #c98a00;
   --chart-4: #7c5cdb;
   --chart-5: #23855f;
-  --faint: #6f7686;
+  --faint: #666c7b;
   --diff-add: #dafbe1;
   --diff-add-fg: #1a7f37;
   --diff-del: #ffebe9;
@@ -84,7 +84,7 @@
   --chart-3: #ffc24b;
   --chart-4: #b18cff;
   --chart-5: #2f8f72;
-  --faint: #5d6475;
+  --faint: #848996;
   --diff-add: #12301f;
   --diff-add-fg: #7ee2a8;
   --diff-del: #3a1a20;
@@ -98,6 +98,13 @@
   --verdict-guide-soft: #1a2b45;
   --verdict-ok: #4fd1a5;
   --verdict-ok-soft: #163a30;
+}
+
+/* A selected row or nav item sits on the accent surface, where muted and faint text fall under 4.5:1 contrast. */
+.dark :is([class~="bg-accent"], [class~="bg-sidebar-accent"]) {
+  --muted-foreground: #a3a8b5;
+  --sidebar-foreground: #a3a8b5;
+  --faint: #a3a8b5;
 }
 
 @theme inline {
