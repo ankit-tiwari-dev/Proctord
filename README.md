@@ -1,9 +1,39 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
+  <img alt="Proctord dashboard: every tool call your coding agents make, shown live on your machine. Read-only, 127.0.0.1 only, live stream, light and dark." src=".github/assets/banner-light.svg" width="100%">
+</picture>
+
 # Proctord Platform
 
-> The local web dashboard and its read-only backend for [Proctord](https://github.com/ankit-tiwari-dev/proctord-cli).
+**The local web dashboard and its read-only backend for [Proctord](https://github.com/ankit-tiwari-dev/proctord-cli).** See what your coding agents did, what was blocked, and what is waiting on you.
 
 [![CI](https://github.com/ankit-tiwari-dev/Proctord/actions/workflows/ci.yml/badge.svg)](https://github.com/ankit-tiwari-dev/Proctord/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.18-blue)](https://nodejs.org)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+[Proctord CLI](https://github.com/ankit-tiwari-dev/proctord-cli) · [Docs](https://ankit-tiwari-dev.github.io/proctord-cli/) · [Dashboard guide](https://ankit-tiwari-dev.github.io/proctord-cli/guides/dashboard/) · [Quickstart](#quickstart) · [Docker](#run-with-docker) · [Security model](#security-model)
+
+</div>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/overview-dark.png">
+    <img alt="Overview page: tool calls, blocked calls and calls waiting on you, calls per hour by verdict, the rules that fired, the agents, and a live stream of every call." src=".github/assets/overview-light.png" width="100%">
+  </picture>
+  <br>
+  <em>Overview: counts, the call waiting on you, calls per hour by verdict, the rules that fired, and the live stream.</em>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/sessions-dark.png">
+    <img alt="Sessions page: one agent session with its modified files as a diff, the guidance a rule gave, the step timeline, and the selected step's details." src=".github/assets/sessions-light.png" width="100%">
+  </picture>
+  <br>
+  <em>Sessions: each session's file changes as a diff, every step in order, and why each call was allowed, steered or blocked.</em>
+</p>
 
 The supervisor itself (hooks, policy engine, audit trail, context packs) lives in `proctord-cli`. This repo holds the surfaces a developer looks at.
 
