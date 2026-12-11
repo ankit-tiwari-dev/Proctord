@@ -226,3 +226,9 @@ The approval window D-6 names now lives in `backend/src/models/audit-reader.ts` 
 - **Decision:** CI tests on Linux and Windows with Node 22 and 24, and on macOS with Node 24 (`.github/workflows/ci.yml`). No job waits for the lint job, and a macOS job times out after 10 minutes instead of 15.
 - **Why:** GitHub runs few macOS jobs at a time per account, and this repo and the CLI run CI together, so macOS jobs queued for minutes and sometimes hit the timeout without ever getting a machine. A Node-version bug is almost never specific to one operating system, and Node 22 still runs on two of them.
 - **Cost:** a bug that appears only on macOS with Node 22 is not caught by CI.
+
+## D-21 · macOS runs on every pull request but does not block a merge
+
+- **Decision:** `test (macos-latest, node 24)` is no longer a required status check in the repository ruleset. It still runs on every pull request and every push to `main`, and a failure shows as a red check. Linux and Windows with Node 22 and 24 stay required. This narrows D-20, which kept macOS required.
+- **Why:** GitHub's hosted macOS runners are often all busy: jobs waited the full 15 minutes and were cancelled without ever running, several times on one day, and each cancelled job held a pull request that had nothing to do with macOS.
+- **Cost:** a bug that appears only on macOS can merge; the red check on the pull request or on `main` is then the signal to fix it before the next release.
