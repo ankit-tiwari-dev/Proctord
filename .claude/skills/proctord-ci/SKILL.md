@@ -33,7 +33,7 @@ Pushing a tag `v*` runs `release.yml`: the CI and security workflows again, a ch
 
 ## Five machines, one laptop
 
-The test job runs on Linux, Windows and macOS. A test that passes on your machine can still fail on another one when it depends on:
+The test job runs on Linux, Windows and macOS. Linux and Windows block a merge; macOS does not (D-21), so check a red macOS result before you merge or release, even though the button is green. A test that passes on your machine can still fail on another one when it depends on:
 
 - path separators (`\` and `/`): build paths with `node:path`, never by joining strings;
 - line endings: `.gitattributes` stores every text file with LF;

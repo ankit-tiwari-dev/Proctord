@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
+  <title id="t">Proctord</title>
+  <desc id="d">The local dashboard for Proctord. Every tool call your coding agents make, shown live.</desc>
+  <defs>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b7df0"/><stop offset="1" stop-color="#5a48d8"/></linearGradient>
+    <radialGradient id="glow" cx="0.18" cy="0.5" r="0.55"><stop offset="0" stop-color="#6d5ce7" stop-opacity="0.18"/><stop offset="1" stop-color="#6d5ce7" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#e3e4ea" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="1280" height="320" rx="20" fill="#f7f7fb"/>
+  <rect width="1280" height="320" rx="20" fill="url(#grid)" opacity="0.55"/>
+  <rect width="1280" height="320" rx="20" fill="url(#glow)"/>
+  <rect x="0.5" y="0.5" width="1279" height="319" rx="19.5" fill="none" stroke="#e3e4ea"/>
+  <g transform="translate(96 88)">
+    <rect width="144" height="144" rx="34" fill="url(#mark)"/>
+    <path d="M72 30 L108 44 V74 C108 98 92 114 72 122 C52 114 36 98 36 74 V44 Z" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M56 76 L68 88 L90 64" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="288" y="150" font-size="72" font-weight="700" letter-spacing="-1.5" fill="#1b1e26">Proctord <tspan font-weight="500" opacity="0.55">dashboard</tspan></text>
+    <text x="290" y="196" font-size="26" fill="#5b6070">Every tool call your coding agents make, shown live on your machine.</text>
+    <g font-size="17" fill="#1b1e26">
+      <rect x="290" y="222" width="111" height="36" rx="18" fill="#ffffff" stroke="#e3e4ea"/><text x="345.5" y="246" text-anchor="middle">Read-only</text>
+      <rect x="413" y="222" width="154" height="36" rx="18" fill="#ffffff" stroke="#e3e4ea"/><text x="490" y="246" text-anchor="middle">127.0.0.1 only</text>
+      <rect x="579" y="222" width="129" height="36" rx="18" fill="#ffffff" stroke="#e3e4ea"/><text x="643.5" y="246" text-anchor="middle">Live stream</text>
+      <rect x="720" y="222" width="154" height="36" rx="18" fill="#ffffff" stroke="#e3e4ea"/><text x="797" y="246" text-anchor="middle">Light and dark</text>
+    </g>
+  </g>
+</svg>
