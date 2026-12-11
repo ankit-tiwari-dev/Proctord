@@ -213,6 +213,14 @@ The approval window D-6 names now lives in `backend/src/models/audit-reader.ts` 
 
 **Rules out:** a browser test against a real project or a developer's running backend; locators written in a spec; a login state or `.env` (the dashboard has neither); Playwright in `backend/` (D-15 still holds: it is a root dev dependency only).
 
+## D-19 · The dashboard is built with Tailwind CSS and shadcn/ui
+
+**Decision:** the frontend uses Tailwind CSS 4 and shadcn/ui components, copied into `frontend/src/components/ui/` and owned like any other source file, with Radix primitives, `lucide-react` icons and Recharts for charts. The theme lives in `frontend/src/app/tailwind.css`: a dark and a light palette with the verdict colours (`--verdict-block`, `--verdict-ask`, `--verdict-guide`, `--verdict-ok`) as tokens. Dark is the default; a switch in the sidebar saves the developer's choice in local storage. `styles.css` keeps only the bundled fonts and page globals. Every `data-testid` stayed through the move, so the Playwright suite guarded it.
+
+**Why:** the plain-CSS dashboard looked basic and every new page meant new hand-written classes in one 1,700-line stylesheet. shadcn/ui gives a consistent, accessible component set and charts without a runtime dependency on any host: the components are source files in this repo, built into the static export like the rest.
+
+**Rules out:** a component library loaded from a CDN, a font or icon service, or any new host in the content security policy (the bundle is still served only by the backend); hand-written CSS classes for a page; editing a file in `components/ui/` without keeping it a drop-in shadcn component (change the theme tokens instead).
+
 ## D-20 · macOS is tested on Node 24 only
 
 - **Decision:** CI tests on Linux and Windows with Node 22 and 24, and on macOS with Node 24 (`.github/workflows/ci.yml`). No job waits for the lint job, and a macOS job times out after 10 minutes instead of 15.

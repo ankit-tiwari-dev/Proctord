@@ -16,7 +16,10 @@ import {
   searchHash,
   searchUrl,
 } from "@/lib/search";
+import { cn } from "@/lib/utils";
+import { EmptyNote } from "./page-parts";
 import { Timeline } from "./timeline";
+import { Button } from "./ui/button";
 
 type Results =
   | { state: "idle" }
@@ -130,15 +133,17 @@ export function SessionSearch({
   const stale = results.state === "done" && isStale(seenNewest, liveEvents);
 
   return (
-    <div className="pg-box pg-search">
-      <form className="pg-search-form" role="search" onSubmit={submit} noValidate>
-        <div className="pg-search-q">
-          <label htmlFor="pg-search-q">Search all events</label>
-          <div className="pg-search-row">
+    <div className="flex flex-col gap-4">
+      <form className="flex flex-col gap-3" role="search" onSubmit={submit} noValidate>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="search-q" className="text-xs font-semibold text-muted-foreground">
+            Search all events
+          </label>
+          <div className="flex gap-2">
             <input
-              id="pg-search-q"
+              id="search-q"
               data-testid="search-input"
-              className="st-input"
+              className={cn(FIELD, "min-w-0 flex-1 font-mono")}
               type="search"
               value={draft.q}
               placeholder="Commands, files, outputs, rules"
@@ -146,68 +151,74 @@ export function SessionSearch({
               spellCheck={false}
               autoComplete="off"
               aria-invalid={formError === "Type at least 2 characters." ? "true" : undefined}
-              aria-describedby={formError ? "pg-search-error" : undefined}
+              aria-describedby={formError ? "search-error" : undefined}
               onChange={set("q")}
             />
-            <button type="submit" className="ov-btn" data-testid="search-submit">
+            <Button type="submit" data-testid="search-submit">
               Search
-            </button>
+            </Button>
           </div>
         </div>
-        <div className="pg-filters">
-          <Filter id="pg-search-agent" label="Agent" value={draft.agent} onChange={set("agent")}>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          <Filter id="search-agent" label="Agent" value={draft.agent} onChange={set("agent")}>
             {SEARCH_AGENTS.map((agent) => (
               <option key={agent} value={agent}>
                 {agentLabel(agent)}
               </option>
             ))}
           </Filter>
-          <Filter id="pg-search-verdict" label="Verdict" value={draft.verdict} onChange={set("verdict")}>
+          <Filter id="search-verdict" label="Verdict" value={draft.verdict} onChange={set("verdict")}>
             {SEARCH_VERDICTS.map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
             ))}
           </Filter>
-          <Filter id="pg-search-tool" label="Tool" value={draft.tool} onChange={set("tool")}>
+          <Filter id="search-tool" label="Tool" value={draft.tool} onChange={set("tool")}>
             {tools.map((tool) => (
               <option key={tool} value={tool}>
                 {tool}
               </option>
             ))}
           </Filter>
-          <div className="pg-filter">
-            <label htmlFor="pg-search-from">From</label>
-            <input id="pg-search-from" className="st-input" type="date" value={draft.from} onChange={set("from")} />
+          <div className="flex flex-col gap-1">
+            <label htmlFor="search-from" className="text-xs text-muted-foreground">
+              From
+            </label>
+            <input id="search-from" className={FIELD} type="date" value={draft.from} onChange={set("from")} />
           </div>
-          <div className="pg-filter">
-            <label htmlFor="pg-search-to">To</label>
-            <input id="pg-search-to" className="st-input" type="date" value={draft.to} onChange={set("to")} />
+          <div className="flex flex-col gap-1">
+            <label htmlFor="search-to" className="text-xs text-muted-foreground">
+              To
+            </label>
+            <input id="search-to" className={FIELD} type="date" value={draft.to} onChange={set("to")} />
           </div>
         </div>
         {formError && (
-          <p id="pg-search-error" className="pg-err" role="alert">
+          <p id="search-error" className="text-xs font-medium text-verdict-block" role="alert">
             {formError}
           </p>
         )}
       </form>
       {results.state !== "idle" && (
-        <div className="pg-results" data-testid="search-results">
-          <div className="pg-results-head">
-            <h2>Search results</h2>
-            <span>newest first</span>
+        <div className="flex flex-col gap-2 rounded-lg border bg-card px-3.5 py-3" data-testid="search-results">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-xs font-semibold text-muted-foreground">Search results</h2>
+            <span className="text-xs text-faint">newest first</span>
           </div>
           <div aria-live="polite">
             {stale && applied && (
-              <p className="pg-note pg-note-box pg-live">
+              <p className="flex items-center gap-3 rounded-md border border-verdict-guide/40 bg-verdict-guide-soft px-3 py-2 text-xs">
                 <span>New events since this search.</span>
-                <button type="button" className="ov-btn ov-btn-sm" onClick={() => void search(applied)}>
+                <Button variant="outline" size="sm" className="ml-auto" onClick={() => void search(applied)}>
                   Refresh
-                </button>
+                </Button>
               </p>
             )}
-            {results.state === "loading" && <p className="pg-empty">Searching…</p>}
-            {results.state === "failed" && <p className="pg-empty pg-err">Search failed: {results.message}</p>}
+            {results.state === "loading" && <EmptyNote>Searching…</EmptyNote>}
+            {results.state === "failed" && (
+              <p className="py-6 text-center text-[13px] text-verdict-block">Search failed: {results.message}</p>
+            )}
           </div>
           {results.state === "done" && (
             <>
@@ -220,16 +231,14 @@ export function SessionSearch({
                 onPick={(event) => onOpen(event as PublicEvent)}
               />
               {results.next !== null && (
-                <div className="pg-more">
-                  <button
-                    type="button"
-                    className="ov-btn"
-                    disabled={results.loadingMore}
-                    onClick={() => void loadMore()}
-                  >
-                    Load more
-                  </button>
-                </div>
+                <Button
+                  variant="outline"
+                  className="self-center"
+                  disabled={results.loadingMore}
+                  onClick={() => void loadMore()}
+                >
+                  Load more
+                </Button>
               )}
             </>
           )}
@@ -238,6 +247,9 @@ export function SessionSearch({
     </div>
   );
 }
+
+const FIELD =
+  "h-9 rounded-md border bg-card px-2.5 text-[13px] text-foreground outline-none placeholder:text-faint focus-visible:ring-2 focus-visible:ring-ring md:h-8";
 
 function Filter({
   id,
@@ -253,9 +265,11 @@ function Filter({
   children: ReactNode;
 }) {
   return (
-    <div className="pg-filter">
-      <label htmlFor={id}>{label}</label>
-      <select id={id} className="st-select" value={value} onChange={onChange}>
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-xs text-muted-foreground">
+        {label}
+      </label>
+      <select id={id} className={FIELD} value={value} onChange={onChange}>
         <option value="">Any</option>
         {children}
       </select>

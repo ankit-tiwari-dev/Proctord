@@ -1,0 +1,199 @@
+/* styles.css holds the fonts and page globals, in the base layer so a utility always wins. */
+@layer theme, base, utilities;
+@import "./styles.css" layer(base);
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --radius: 0.625rem;
+  --background: #f6f7fb;
+  --foreground: #161a23;
+  --card: #ffffff;
+  --card-foreground: #161a23;
+  --popover: #ffffff;
+  --popover-foreground: #161a23;
+  --primary: #6d5ce7;
+  --primary-foreground: #ffffff;
+  --secondary: #eef0f5;
+  --secondary-foreground: #161a23;
+  --muted: #eef0f5;
+  --muted-foreground: #5b6273;
+  --accent: #e9e6fd;
+  --accent-foreground: #161a23;
+  --destructive: #d92d2d;
+  --border: #e1e4eb;
+  --input: #d5d9e2;
+  --ring: #6d5ce7;
+  --sidebar: #fbfbfd;
+  --sidebar-foreground: #5b6273;
+  --sidebar-border: #e1e4eb;
+  --sidebar-accent: #e9e6fd;
+  --sidebar-accent-foreground: #161a23;
+  --chart-1: #3b7ddd;
+  --chart-2: #d92d2d;
+  --chart-3: #c98a00;
+  --chart-4: #7c5cdb;
+  --chart-5: #23855f;
+  --faint: #666c7b;
+  --diff-add: #dafbe1;
+  --diff-add-fg: #1a7f37;
+  --diff-del: #ffebe9;
+  --diff-del-fg: #cf222e;
+
+  /* Verdicts carry meaning: blocked, asked you, guidance, allowed. Use them only for those. */
+  --verdict-block: #c92a2a;
+  --verdict-block-soft: #fde8e8;
+  --verdict-ask: #9a6400;
+  --verdict-ask-soft: #fdf1d6;
+  --verdict-guide: #2563c9;
+  --verdict-guide-soft: #e3edfc;
+  --verdict-ok: #1d7a57;
+  --verdict-ok-soft: #dcf3ea;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0b0d12;
+  --foreground: #e6e8ee;
+  --card: #12151c;
+  --card-foreground: #e6e8ee;
+  --popover: #12151c;
+  --popover-foreground: #e6e8ee;
+  --primary: #8b7cf6;
+  --primary-foreground: #ffffff;
+  --secondary: #171b24;
+  --secondary-foreground: #e6e8ee;
+  --muted: #171b24;
+  --muted-foreground: #8a90a0;
+  --accent: #1d2a44;
+  --accent-foreground: #e6e8ee;
+  --destructive: #ff5b5b;
+  --border: #1f2430;
+  --input: #262b38;
+  --ring: #8b7cf6;
+  --sidebar: #0e1117;
+  --sidebar-foreground: #8a90a0;
+  --sidebar-border: #1f2430;
+  --sidebar-accent: #1d2a44;
+  --sidebar-accent-foreground: #e6e8ee;
+  --chart-1: #6aa9ff;
+  --chart-2: #ff5b5b;
+  --chart-3: #ffc24b;
+  --chart-4: #b18cff;
+  --chart-5: #2f8f72;
+  --faint: #848996;
+  --diff-add: #12301f;
+  --diff-add-fg: #7ee2a8;
+  --diff-del: #3a1a20;
+  --diff-del-fg: #ff9aa6;
+
+  --verdict-block: #ff5b5b;
+  --verdict-block-soft: #3f1c1f;
+  --verdict-ask: #ffc24b;
+  --verdict-ask-soft: #3d3217;
+  --verdict-guide: #6aa9ff;
+  --verdict-guide-soft: #1a2b45;
+  --verdict-ok: #4fd1a5;
+  --verdict-ok-soft: #163a30;
+}
+
+/* A selected row or nav item sits on the accent surface, where muted and faint text fall under 4.5:1 contrast. */
+.dark :is([class~="bg-accent"], [class~="bg-sidebar-accent"]) {
+  --muted-foreground: #a3a8b5;
+  --sidebar-foreground: #a3a8b5;
+  --faint: #a3a8b5;
+}
+
+@theme inline {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-verdict-block: var(--verdict-block);
+  --color-verdict-block-soft: var(--verdict-block-soft);
+  --color-verdict-ask: var(--verdict-ask);
+  --color-verdict-ask-soft: var(--verdict-ask-soft);
+  --color-verdict-guide: var(--verdict-guide);
+  --color-verdict-guide-soft: var(--verdict-guide-soft);
+  --color-verdict-ok: var(--verdict-ok);
+  --color-verdict-ok-soft: var(--verdict-ok-soft);
+  --color-faint: var(--faint);
+  --color-diff-add: var(--diff-add);
+  --color-diff-add-fg: var(--diff-add-fg);
+  --color-diff-del: var(--diff-del);
+  --color-diff-del-fg: var(--diff-del-fg);
+}
+
+/* Tailwind's reset, trimmed to what the dashboard needs; it covers drawers rendered outside the page root too. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+    border: 0 solid var(--color-border);
+    margin: 0;
+    padding: 0;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  ul,
+  ol {
+    list-style: none;
+  }
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+  svg {
+    display: block;
+    flex-shrink: 0;
+  }
+}

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { extname, isAbsolute, join, posix, relative, resolve, sep } from "node:path";
+import { gzipSync } from "node:zlib";
 
 /** Serving the Next.js static export (`frontend/out`) safely. */
 
@@ -21,6 +22,37 @@ const TYPES: Record<string, string> = {
 
 export function contentType(file: string): string {
   return TYPES[extname(file).toLowerCase()] ?? "application/octet-stream";
+}
+
+/** Fonts and images are compressed already, and a tiny file gains nothing. */
+const MIN_GZIP_BYTES = 1024;
+
+export function compressible(type: string): boolean {
+  return /^(text\/|application\/json|image\/svg\+xml)/.test(type);
+}
+
+/** True when an Accept-Encoding header allows gzip, read by token and quality (`gzip;q=0` refuses it). */
+export function acceptsGzip(header: string | undefined): boolean {
+  if (!header) return false;
+  let star: boolean | undefined;
+  for (const part of header.split(",")) {
+    const [name = "", ...params] = part.split(";").map((s) => s.trim().toLowerCase());
+    const q = params.find((p) => p.startsWith("q="));
+    const allowed = q === undefined || Number(q.slice(2)) > 0;
+    if (name === "gzip") return allowed;
+    if (name === "*") star = allowed;
+  }
+  return star ?? false;
+}
+
+/** The body to send and its encoding: gzip when the browser accepts it and the file is worth compressing. */
+export function encodeBody(
+  body: Buffer,
+  type: string,
+  acceptEncoding: string | undefined,
+): { body: Buffer; gzip: boolean } {
+  if (body.length < MIN_GZIP_BYTES || !compressible(type) || !acceptsGzip(acceptEncoding)) return { body, gzip: false };
+  return { body: gzipSync(body), gzip: true };
 }
 
 /** Next puts a content hash in every file name under `/_next/static/`, so those never change; everything else is revalidated. */

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import "./styles.css";
+import "./tailwind.css";
 
 export const metadata: Metadata = {
   title: "Proctord | Developer control plane",
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <body>{children}</body>
     </html>
   );

@@ -7,15 +7,17 @@ const componentsDir = join(import.meta.dirname, "..", "src", "components");
 
 type Button = { file: string; tag: string; body: string };
 
-/** Every `<button ...>...</button>` in the components; the opening tag ends at the first `>` outside braces and quotes. */
+/** Every `<button>` and shadcn `<Button>` in the components; the opening tag ends at the first `>` outside braces and quotes. */
 function buttons(): Button[] {
   const found: Button[] = [];
   for (const file of readdirSync(componentsDir).filter((name) => name.endsWith(".tsx"))) {
     const text = readFileSync(join(componentsDir, file), "utf8");
     let from = 0;
     for (;;) {
-      const start = text.indexOf("<button", from);
-      if (start === -1) break;
+      const match = /<(button|Button)[\s>]/.exec(text.slice(from));
+      if (!match) break;
+      const start = from + match.index;
+      const tagName = match[1];
       let depth = 0;
       let quote = "";
       let end = start;
@@ -28,7 +30,7 @@ function buttons(): Button[] {
         else if (ch === "}") depth--;
         else if (ch === ">" && depth === 0) break;
       }
-      const close = text.indexOf("</button>", end);
+      const close = text.indexOf(`</${tagName}>`, end);
       found.push({ file, tag: text.slice(start, end + 1), body: text.slice(end + 1, close) });
       from = close;
     }
@@ -43,6 +45,7 @@ function visibleContent(body: string): string {
     .replace(/<svg[\s\S]*?<\/svg>/g, "")
     .replace(/<span className="sr-only">[\s\S]*?<\/span>/g, "")
     .replace(/<[A-Z]\w*Icon\s*\/>/g, "")
+    .replace(/<[A-Z]\w*\b[^>]*aria-hidden="true"[^>]*\/>/g, "")
     .replace(/\{paused \? <PlayIcon \/> : <PauseIcon \/>\}/g, "")
     .trim();
 }
