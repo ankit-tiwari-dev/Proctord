@@ -2,6 +2,22 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
+  AlertTriangle,
+  Check,
+  Clock3,
+  FolderCog,
+  LayoutDashboard,
+  type LucideIcon,
+  Menu,
+  Moon,
+  ShieldCheck,
+  SquareTerminal,
+  Sun,
+  X,
+} from "lucide-react";
+import { THEME_KEY, type Theme, otherTheme, storedTheme } from "@/lib/theme";
+import { cn } from "@/lib/utils";
+import {
   type DashboardSnapshot,
   type Page,
   type ProjectSummary,
@@ -14,7 +30,7 @@ import {
   projectQuery,
 } from "../lib/events";
 import { createRefreshQueue } from "../lib/refresh-queue";
-import Overview, { WarnIcon } from "./overview";
+import Overview from "./overview";
 import Project, { type Health } from "./project";
 import Rules from "./rules";
 import Sessions from "./sessions";
@@ -46,49 +62,13 @@ const NAV: { id: Page; label: string; group: (typeof NAV_GROUPS)[number] }[] = [
   { id: "project", label: "Project", group: "Setup" },
 ];
 
-const ICONS: Record<Page, ReactNode> = {
-  overview: (
-    <>
-      <rect x="3" y="3" width="7" height="9" rx="1" />
-      <rect x="14" y="3" width="7" height="5" rx="1" />
-      <rect x="14" y="12" width="7" height="9" rx="1" />
-      <rect x="3" y="16" width="7" height="5" rx="1" />
-    </>
-  ),
-  waiting: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <polyline points="12 7 12 12 15 14" />
-    </>
-  ),
-  sessions: (
-    <>
-      <rect x="2" y="4" width="20" height="16" rx="2" />
-      <polyline points="6 9 9 12 6 15" />
-      <line x1="12" y1="15" x2="17" y2="15" />
-    </>
-  ),
-  rules: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
-  project: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
+const ICONS: Record<Page, LucideIcon> = {
+  overview: LayoutDashboard,
+  waiting: Clock3,
+  sessions: SquareTerminal,
+  rules: ShieldCheck,
+  project: FolderCog,
 };
-
-function NavIcon({ page }: { page: Page }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {ICONS[page]}
-    </svg>
-  );
-}
 
 export default function Dashboard() {
   const [page, setPage] = useState<Page>("overview");
@@ -100,6 +80,7 @@ export default function Dashboard() {
   const [checked, setChecked] = useState(false);
   const [toast, setToast] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [theme, setTheme] = useState<Theme>("dark");
   const [now, setNow] = useState(() => Date.now());
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [pickedId, setPickedId] = useState<string | null>(null);
@@ -108,6 +89,21 @@ export default function Dashboard() {
   const showProjectRef = useRef<(id: string | null) => void>(() => {});
   const shownId = pickedId ?? projects[0]?.id ?? null;
   shownRef.current = shownId;
+
+  // The page is exported static, so the saved theme is read after the first paint; dark is the default either way.
+  useEffect(() => {
+    setTheme(storedTheme(window.localStorage.getItem(THEME_KEY)));
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
+
+  function switchTheme() {
+    const next = otherTheme(theme);
+    setTheme(next);
+    window.localStorage.setItem(THEME_KEY, next);
+  }
 
   // The page lives in the address hash, so reload and Back keep the developer where they were.
   useEffect(() => {
@@ -267,49 +263,50 @@ export default function Dashboard() {
   const open = approvalRequests(snapshot, now).open;
 
   return (
-    <div className="ad-shell">
-      <nav className={`ad-side ${mobileOpen ? "ad-side-open" : ""}`} aria-label="Main" data-testid="sidebar">
-        <div className="ad-brand">
-          <div className="ad-logo" aria-hidden="true">
-            AD
+    <div className="pd flex min-h-screen flex-col md:flex-row">
+      <nav
+        className="flex shrink-0 flex-col border-b border-sidebar-border bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-screen md:w-[210px] md:border-r md:border-b-0"
+        aria-label="Main"
+        data-testid="sidebar"
+      >
+        <div className="flex items-center gap-2.5 px-4 pt-4 pb-3">
+          <div
+            className="grid size-7 place-items-center rounded-lg bg-gradient-to-br from-[#8b7cf6] to-[#4f8cff] text-xs font-bold text-white"
+            aria-hidden="true"
+          >
+            P
           </div>
-          <div className="ad-brand-text">
-            <strong>Proctord</strong>
-            <small title={snapshot.source?.projectPath}>
-              {projects.length > 1 ? `${projects.length} projects` : projectName(snapshot.source?.projectPath)}
-            </small>
-          </div>
+          <strong className="flex-1 text-[15px] font-bold text-foreground">Proctord</strong>
           <button
             type="button"
-            className="ad-menu-btn"
+            className="grid size-11 place-items-center rounded-md text-muted-foreground hover:bg-sidebar-accent md:hidden"
             aria-expanded={mobileOpen}
-            aria-controls="ad-menu"
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-controls="pd-menu"
             onClick={() => setMobileOpen(!mobileOpen)}
           >
-            <svg
-              aria-hidden="true"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              <line x1="4" y1="6" x2="20" y2="6" />
-              <line x1="4" y1="12" x2="20" y2="12" />
-              <line x1="4" y1="18" x2="20" y2="18" />
-            </svg>
+            {mobileOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+            <span className="sr-only">{mobileOpen ? "Close menu" : "Open menu"}</span>
           </button>
         </div>
-        <div className="ad-menu" id="ad-menu">
+        <div id="pd-menu" className={cn("flex-1 flex-col gap-4 px-2.5 pb-3 md:flex", mobileOpen ? "flex" : "hidden")}>
+          {projects.length <= 1 && (
+            <span
+              className="mx-0.5 flex items-center gap-2 truncate rounded-lg border bg-card px-2.5 py-1.5 text-[12.5px] text-foreground"
+              title={snapshot.source?.projectPath}
+            >
+              <span className="size-1.5 shrink-0 rounded-full bg-verdict-ok" aria-hidden="true" />
+              {projectName(snapshot.source?.projectPath) || "No project"}
+            </span>
+          )}
           {projects.length > 1 && (
-            <div className="ad-project">
-              <label htmlFor="ad-project">Project</label>
+            <div className="flex flex-col gap-1.5 px-1">
+              <label htmlFor="pd-project" className="text-xs font-medium text-muted-foreground">
+                Project
+              </label>
               <select
-                id="ad-project"
+                id="pd-project"
                 data-testid="project-select"
+                className="h-11 rounded-md border border-input bg-background px-2 text-sm md:h-9"
                 value={shownId ?? ""}
                 onChange={(event) => pickProject(event.target.value)}
               >
@@ -322,100 +319,172 @@ export default function Dashboard() {
             </div>
           )}
           {NAV_GROUPS.map((group) => (
-            <div className="ad-group" key={group}>
-              <span className="ad-group-h">{group}</span>
-              {NAV.filter((item) => item.group === group).map((item) => (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  className="ad-nav"
-                  data-testid={`nav-${item.id}`}
-                  aria-current={page === item.id ? "page" : undefined}
-                  onClick={() => setMobileOpen(false)}
-                >
-                  <NavIcon page={item.id} />
-                  {item.label}
-                  {item.id === "waiting" && open > 0 && (
-                    <span className="ad-badge">
-                      {open}
-                      <span className="sr-only"> with no record {open === 1 ? "it" : "they"} ran</span>
-                    </span>
-                  )}
-                </a>
-              ))}
+            <div className="flex flex-col gap-0.5" key={group}>
+              <span className="px-2.5 pb-1 text-[10.5px] font-semibold tracking-[0.09em] text-faint uppercase">
+                {group}
+              </span>
+              {NAV.filter((item) => item.group === group).map((item) => {
+                const Icon = ICONS[item.id];
+                const current = page === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    data-testid={`nav-${item.id}`}
+                    aria-current={current ? "page" : undefined}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "flex h-11 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium transition-colors md:h-8",
+                      current
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-[inset_2px_0_0_var(--primary)]"
+                        : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
+                    )}
+                  >
+                    <Icon className={cn("size-4", current && "text-primary")} aria-hidden="true" />
+                    {item.label}
+                    {item.id === "sessions" && snapshot.sessions.length > 0 && (
+                      <span className="ml-auto rounded-[5px] bg-primary/20 px-1.5 text-[11px] font-semibold text-primary dark:text-[#c4bbff]">
+                        {snapshot.sessions.length}
+                        <span className="sr-only"> sessions</span>
+                      </span>
+                    )}
+                    {item.id === "waiting" && open > 0 && (
+                      <span className="ml-auto rounded-[5px] bg-verdict-ask-soft px-1.5 text-[11px] font-semibold text-verdict-ask">
+                        {open}
+                        <span className="sr-only"> with no record {open === 1 ? "it" : "they"} ran</span>
+                      </span>
+                    )}
+                  </a>
+                );
+              })}
             </div>
           ))}
-          <div className="ad-side-foot">
-            <span className="ad-health" data-testid="backend-health">
-              <span className={`ad-hdot ${backendReachable ? "" : "ad-hdot-off"}`} aria-hidden="true" />
+          <div className="mt-auto flex flex-col gap-0.5 border-t border-sidebar-border px-2.5 pt-3 text-[11.5px] text-faint">
+            <span className="flex items-center gap-2" data-testid="backend-health">
+              <span
+                className={cn("size-1.5 rounded-full", backendReachable ? "bg-verdict-ok" : "bg-verdict-block")}
+                aria-hidden="true"
+              />
               {backendReachable ? "Backend reachable" : checked ? "Backend not reachable" : "Checking backend"}
             </span>
             <span>{snapshot.counts.totalEvents.toLocaleString()} events stored locally</span>
+            <button
+              type="button"
+              data-testid="theme-toggle"
+              onClick={switchTheme}
+              className="mt-2 flex items-center gap-2 rounded-md py-1 text-sidebar-foreground hover:text-foreground"
+            >
+              {theme === "dark" ? (
+                <Sun className="size-3.5" aria-hidden="true" />
+              ) : (
+                <Moon className="size-3.5" aria-hidden="true" />
+              )}
+              {theme === "dark" ? "Light theme" : "Dark theme"}
+            </button>
           </div>
         </div>
       </nav>
 
-      <main className="ad-main">
-        <div className="content-wrap">
+      <main className="flex min-w-0 flex-1 flex-col md:h-screen md:overflow-hidden">
+        <div className="flex flex-col gap-3 empty:hidden [&:not(:empty)]:p-4">
           {checked && !backendReachable && (
-            <div className="ov-banner" role="alert" data-testid="backend-unreachable">
-              <WarnIcon />
-              <span>
-                Can&apos;t reach the Proctord backend. Showing the last data loaded and retrying on its own. Your agents
-                are still supervised: rules run in the CLI, not in this page.
-              </span>
-            </div>
+            <Notice tone="block" role="alert" testId="backend-unreachable">
+              Can&apos;t reach the Proctord backend. Showing the last data loaded and retrying on its own. Your agents
+              are still supervised: rules run in the CLI, not in this page.
+            </Notice>
           )}
           {backendReachable && readProblem && (
-            <div className="panel notice-panel" role="alert">
-              <strong>Can&apos;t read the audit log: {readProblem}</strong>
-              <p>
-                The backend reads <code>{snapshot.source?.databasePath ?? ".proctord/audit.db"}</code> and retries on
-                its own. Your agents are still supervised: rules run in the CLI, not in this page.
-              </p>
-            </div>
+            <Notice tone="block" role="alert" title={`Can't read the audit log: ${readProblem}`}>
+              The backend reads{" "}
+              <code className="font-mono">{snapshot.source?.databasePath ?? ".proctord/audit.db"}</code> and retries on
+              its own. Your agents are still supervised: rules run in the CLI, not in this page.
+            </Notice>
           )}
           {backendReachable && !readProblem && snapshot.source && !snapshot.source.available && page !== "project" && (
-            <div className="panel notice-panel" role="status">
-              <strong>No audit log found</strong>
-              <p>
-                The backend reads <code>{snapshot.source.databasePath}</code>. Run <code>proctord init</code> and{" "}
-                <code>proctord start</code> in that project, or restart the backend with{" "}
-                <code>--project &lt;path&gt;</code>.
-              </p>
-            </div>
-          )}
-          {page === "overview" && !readProblem && (
-            <Overview
-              snapshot={snapshot}
-              connected={connected}
-              backendReachable={backendReachable}
-              checked={checked}
-              onCopy={copy}
-            />
-          )}
-          {page === "waiting" && !readProblem && <Waiting snapshot={snapshot} now={now} />}
-          {page === "sessions" && !readProblem && (
-            <Sessions key={shownId ?? ""} snapshot={snapshot} now={now} apiOrigin={API_ORIGIN} projectId={shownId} />
-          )}
-          {page === "rules" && !readProblem && <Rules snapshot={snapshot} onCopy={copy} />}
-          {page === "project" && (
-            <Project
-              snapshot={snapshot}
-              health={health}
-              connected={connected}
-              backendReachable={backendReachable}
-              onCopy={copy}
-            />
+            <Notice tone="ask" role="status" title="No audit log found">
+              The backend reads <code className="font-mono">{snapshot.source.databasePath}</code>. Run{" "}
+              <code className="font-mono">proctord init</code> and <code className="font-mono">proctord start</code> in
+              that project, or restart the backend with <code className="font-mono">--project &lt;path&gt;</code>.
+            </Notice>
           )}
         </div>
+        {page === "overview" && !readProblem && (
+          <Overview
+            snapshot={snapshot}
+            connected={connected}
+            backendReachable={backendReachable}
+            checked={checked}
+            onCopy={copy}
+          />
+        )}
+        {page === "sessions" && !readProblem && (
+          <Sessions
+            key={shownId ?? ""}
+            snapshot={snapshot}
+            now={now}
+            apiOrigin={API_ORIGIN}
+            projectId={shownId}
+            onCopy={copy}
+          />
+        )}
+        {page === "waiting" && !readProblem && <Waiting snapshot={snapshot} now={now} />}
+        {page === "rules" && !readProblem && <Rules snapshot={snapshot} onCopy={copy} />}
+        {page === "project" && (
+          <Project
+            snapshot={snapshot}
+            health={health}
+            connected={connected}
+            backendReachable={backendReachable}
+            onCopy={copy}
+          />
+        )}
       </main>
       {toast && (
-        <div role="status" className="toast" data-testid="toast">
-          <span>✓</span>
+        <div
+          role="status"
+          data-testid="toast"
+          className="fixed right-4 bottom-4 z-50 flex items-center gap-2 rounded-lg border bg-popover px-4 py-3 text-sm text-popover-foreground shadow-lg"
+        >
+          <Check className="size-4 text-emerald-500" aria-hidden="true" />
           {toast}
         </div>
       )}
+    </div>
+  );
+}
+
+function Notice({
+  tone,
+  role,
+  title,
+  testId,
+  children,
+}: {
+  tone: "block" | "ask";
+  role: "alert" | "status";
+  title?: string;
+  testId?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      role={role}
+      data-testid={testId}
+      className={cn(
+        "flex gap-3 rounded-lg border px-4 py-3 text-sm text-foreground",
+        tone === "block"
+          ? "border-verdict-block/40 bg-verdict-block-soft"
+          : "border-verdict-ask/40 bg-verdict-ask-soft",
+      )}
+    >
+      <AlertTriangle
+        className={cn("mt-0.5 size-4", tone === "block" ? "text-verdict-block" : "text-verdict-ask")}
+        aria-hidden="true"
+      />
+      <div className="flex flex-col gap-1">
+        {title && <strong className="font-semibold">{title}</strong>}
+        <p className="leading-relaxed">{children}</p>
+      </div>
     </div>
   );
 }

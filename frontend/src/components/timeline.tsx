@@ -2,7 +2,10 @@
 
 import { useRef, useState } from "react";
 import { type DashboardEvent, type PublicEvent, agentLabel, blobNote, eventTarget, timelineChip } from "@/lib/events";
-import { EventDetail, StatusChip, clock } from "./overview";
+import { cn } from "@/lib/utils";
+import { EventDetail, clock } from "./overview";
+import { EmptyNote } from "./page-parts";
+import { VerdictBadge } from "./verdict";
 
 type Row = DashboardEvent | PublicEvent;
 
@@ -29,47 +32,57 @@ export function Timeline({
 }) {
   const [selected, setSelected] = useState<DashboardEvent | null>(null);
   const list = useRef<HTMLOListElement>(null);
-  if (events.length === 0) return <p className="pg-empty">{emptyText}</p>;
+  if (events.length === 0) return <EmptyNote>{emptyText}</EmptyNote>;
   return (
     <>
-      <ol ref={list} className="pg-tl" aria-label={label} data-testid="timeline">
+      <ol ref={list} className="flex flex-col" aria-label={label} data-testid="timeline">
         {events.map((event) => {
           const chip = timelineChip(event);
-          const what = event.toolName ?? event.hookEventName;
-          const target = event.toolName ? eventTarget(event) : "";
+          const tool = event.hookEventName === "PreToolUse" || event.hookEventName === "PostToolUse";
           const blob = "sequenceNum" in event ? blobNote(event) : null;
           const hit = event.id === highlightId;
           const day = showDate ? new Date(event.timestamp).toLocaleDateString() : "";
           return (
-            <li key={event.id}>
+            <li key={event.id} className="border-b last:border-b-0">
               <button
                 type="button"
-                className={hit ? "pg-tl-row pg-hit" : "pg-tl-row"}
+                className={cn(
+                  "grid w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1 px-1 py-2 text-left hover:bg-accent/50 sm:grid-cols-[78px_128px_minmax(0,1fr)]",
+                  hit && "bg-verdict-ask-soft/50",
+                )}
                 data-testid="timeline-row"
                 aria-current={hit ? "true" : undefined}
                 onClick={() => (onPick ? onPick(event) : setSelected(event))}
               >
-                <time className="ov-mono" dateTime={new Date(event.timestamp).toISOString()}>
-                  {day && <span className="pg-tl-date">{day}</span>}
+                <time
+                  className="flex flex-col font-mono text-[11.5px] text-faint"
+                  dateTime={new Date(event.timestamp).toISOString()}
+                >
+                  {day && <span>{day}</span>}
                   {clock(event.timestamp)}
                 </time>
-                {chip.tone === "status" ? (
-                  <StatusChip status={chip.label} />
-                ) : (
-                  <span className="ov-chip pg-chip-event">{chip.label}</span>
-                )}
-                <span className="pg-tl-what">
-                  <span className="ov-mono pg-tl-target">
-                    <span className="ov-muted">{what}</span> {target}
+                <span>
+                  {chip.tone === "status" ? (
+                    <VerdictBadge status={chip.label} />
+                  ) : (
+                    <span className="inline-flex rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                      {chip.label}
+                    </span>
+                  )}
+                </span>
+                <span className="col-span-2 flex min-w-0 flex-col gap-0.5 sm:col-span-1">
+                  <span className="font-mono text-[12.5px] break-all">
+                    {tool && <span className="text-muted-foreground">{event.toolName} </span>}
+                    {tool ? eventTarget(event) : ""}
                   </span>
                   {/* A plain pass carries a stock "passed all policies" reason that would repeat on every row. */}
                   {event.reason && chip.label !== "Allowed" && chip.label !== "Completed" && (
-                    <small>{event.reason}</small>
+                    <small className="text-xs leading-relaxed text-muted-foreground">{event.reason}</small>
                   )}
-                  {blob && <small className="pg-blob">{blob}</small>}
+                  {blob && <small className="text-xs text-verdict-ask">{blob}</small>}
                   {showAgent && (
-                    <small>
-                      {agentLabel(event.agent)}, <code>{event.sessionId}</code>
+                    <small className="text-xs text-faint">
+                      {agentLabel(event.agent)}, <code className="font-mono">{event.sessionId}</code>
                     </small>
                   )}
                 </span>
@@ -85,6 +98,7 @@ export function Timeline({
           event={selected}
           onClose={() => setSelected(null)}
           fallbackFocus={() => list.current?.querySelector("button")?.focus()}
+          events={events}
         />
       )}
     </>

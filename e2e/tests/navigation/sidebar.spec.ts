@@ -2,7 +2,7 @@ import { test, expect } from "../../fixtures/baseFixtures.ts";
 import { type DashboardPage } from "../../pages/BasePage.ts";
 
 const PAGES: [DashboardPage, string][] = [
-  ["overview", "Agent activity"],
+  ["overview", "Overview"],
   ["waiting", "Waiting on you"],
   ["sessions", "Sessions"],
   ["rules", "Rules"],
@@ -36,6 +36,18 @@ test.describe("sidebar navigation", { tag: ["@smoke", "@navigation"] }, () => {
 
   test("an unknown address hash falls back to the overview", { tag: "@regression" }, async ({ allPages, page }) => {
     await page.goto("/#no-such-page");
-    await expect(allPages.overviewPage.title).toHaveText("Agent activity");
+    await expect(allPages.overviewPage.title).toHaveText("Overview");
+  });
+
+  test("the theme switch changes the theme and keeps it after a reload", async ({ allPages }) => {
+    const { sidebar, overviewPage } = allPages;
+    await overviewPage.goto();
+    await expect(sidebar.themeToggle).toHaveText("Light theme");
+    await sidebar.themeToggle.click();
+    await expect(sidebar.themeToggle).toHaveText("Dark theme");
+    await overviewPage.reload();
+    await expect(sidebar.themeToggle).toHaveText("Dark theme");
+    await sidebar.themeToggle.click();
+    await expect(sidebar.themeToggle).toHaveText("Light theme");
   });
 });

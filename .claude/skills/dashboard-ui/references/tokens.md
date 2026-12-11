@@ -1,57 +1,53 @@
-# Colour and type variables
+# Theme tokens
 
-All defined in `:root` at the top of `frontend/src/app/styles.css`. Read the file for the current values; this list says what each one is for.
+Defined twice in `frontend/src/app/tailwind.css`: light values in `:root`, dark values in `.dark`, and mapped to Tailwind colours in `@theme inline` (`--card` becomes `bg-card`, `text-card`, `border-card`). Read the file for the current values; this list says what each one is for.
 
 ## Surfaces and lines
 
-| Variable      | Use                                                        |
-| ------------- | ---------------------------------------------------------- |
-| `--bg`        | page background                                            |
-| `--side`      | sidebar, and the inset background of `pg-cmd` rows         |
-| `--panel`     | cards and boxes (`ov-card`, `ov-panel`, `pg-box`, buttons) |
-| `--panel-2`   | a box inside a box (`pg-note-box`)                         |
-| `--line`      | card borders                                               |
-| `--line-soft` | row dividers inside a card                                 |
+| Token                      | Use                                                   |
+| -------------------------- | ----------------------------------------------------- |
+| `background`               | the page behind the panels; also code and input wells |
+| `card`                     | panels and the session list                           |
+| `sidebar`                  | the sidebar, page top bars, the inspector             |
+| `muted`                    | quiet fills: neutral chips, inline code               |
+| `accent`                   | hover and the selected row                            |
+| `border`, `sidebar-border` | every line; `border` is the default border colour     |
+| `input`, `ring`            | field borders and the focus ring                      |
 
 ## Text
 
-| Variable   | Use                                                    |
-| ---------- | ------------------------------------------------------ |
-| `--text`   | main text and values                                   |
-| `--soft`   | secondary text that still matters (reasons, nav items) |
-| `--muted`  | labels, ledes, `dt` in facts lists                     |
-| `--subtle` | the quietest text: notes, times, counts after a title  |
+| Token              | Use                                                   |
+| ------------------ | ----------------------------------------------------- |
+| `foreground`       | main text and values                                  |
+| `muted-foreground` | labels, ledes, panel titles                           |
+| `faint`            | the quietest text: times, counts after a title, hints |
+| `primary`          | the one main action, the current nav item, links      |
 
-## Accent and status
+Every text token keeps 4.5:1 contrast on `background`, `card`, `sidebar` and the `verdict-*-soft` tints; `npm run check:pages` fails on less. A selected row or nav item marks itself with the exact class `bg-accent` or `bg-sidebar-accent`: in the dark theme `tailwind.css` brightens `muted-foreground` and `faint` inside it, so keep that class name for selected states.
 
-| Variable                                     | Use                                                                    |
-| -------------------------------------------- | ---------------------------------------------------------------------- |
-| `--accent`, `--accent-ink`                   | focus outline, active nav item, `pg-primary`, logo                     |
-| `--green`                                    | good state words (`pg-good`, `pg-ran`), the health dot                 |
-| `--amber`                                    | warning words (`pg-warn`), notice panels                               |
-| `--blue`, `--rose`                           | defined but used by no rule today; use the verdict pairs below instead |
-| `--ok-bg`, `--ok-fg`                         | allowed verdict chip                                                   |
-| `--block-bg`, `--block-fg`                   | blocked verdict chip, error banner, backend-down badge                 |
-| `--ask-bg`, `--ask-fg`                       | asked-you verdict chip, the sidebar count badge, open requests         |
-| `--guide-bg`, `--guide-fg`                   | guidance verdict chip                                                  |
-| `--warn-panel`, `--warn-line`, `--warn-text` | a card that needs attention (`ov-card-warn`)                           |
+Sizes in `rem` are 13/16 of their usual size, because the root font is 13px: `min-h-6` is 19.5px. A click target needs at least 24px, so write it in pixels (`min-h-[24px]`).
 
-A verdict colour means that verdict everywhere. Do not use the blocked pair for a generic error that is not a blocked call unless the meaning is "stopped" (as the error banner does).
+## Meaning
+
+| Token                                                | Use                                           |
+| ---------------------------------------------------- | --------------------------------------------- |
+| `verdict-block`, `verdict-block-soft`                | blocked calls, and errors that mean "stopped" |
+| `verdict-ask`, `verdict-ask-soft`                    | asked you, waiting on you                     |
+| `verdict-guide`, `verdict-guide-soft`                | guidance                                      |
+| `verdict-ok`, `verdict-ok-soft`                      | allowed, ran, good states                     |
+| `diff-add`, `diff-add-fg`, `diff-del`, `diff-del-fg` | added and removed lines in a diff             |
+| `chart-1` to `chart-5`                               | chart series that are not verdicts            |
+
+A verdict colour means that verdict everywhere.
 
 ## Fonts
 
-| Variable         | Use                                        |
-| ---------------- | ------------------------------------------ |
-| `--font-sans`    | everything by default (Inter, then system) |
-| `--font-display` | page titles (same stack today)             |
-| `--font-mono`    | `code`, numbers on cards, times, ids       |
-
-Inter (400, 500, 600, 700) and JetBrains Mono (400, 500) are latin woff2 files in `frontend/src/app/fonts/`, loaded by the `@font-face` rules at the top of the stylesheet; their licence is `fonts/OFL.txt`. Do not add another font.
+`font-sans` is Inter (400, 500, 600, 700); `font-mono` is JetBrains Mono (400, 500). Both are latin woff2 files in `frontend/src/app/fonts/`, loaded by the `@font-face` rules in `styles.css`; their licence is `fonts/OFL.txt`. Do not add another font.
 
 ## Sizes in use
 
-- Font sizes: 12, 12.5, 13 (body), 13.5, 14, 15 (section titles), 22 (page titles), 26 (Overview title), 28 (card numbers).
-- Radius: 6 px chips, 8 px buttons, inputs and nav items, 10 px banners, 12 px cards and boxes, 999 px pills and badges.
-- Spacing: gaps of 10 to 20 px between cards; card padding 16 to 20 px.
+- Text: 10.5 px (section labels, upper case), 11 to 12 px (meta), 13 px (body), 15 px (page titles), 28 to 32 px (numbers on stat panels).
+- Radius: `rounded-md` for fields, rows and chips' boxes, `rounded-lg` for panels, `rounded-full` for badges.
+- Spacing: `gap-3` between panels, `px-3.5 py-3` inside a panel, `p-4 md:p-5` around a page body.
 
 Pick from these before adding a new size.
