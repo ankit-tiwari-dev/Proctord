@@ -5,7 +5,7 @@
 # Why the port is published to 127.0.0.1 and the project mounted read-only: docs/DECISIONS.md, D-4.
 
 # Stage 1: build the dashboard into frontend/out. Nothing from this stage ships except that folder.
-FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS build
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
 WORKDIR /src
 ENV NEXT_TELEMETRY_DISABLED=1
 # Manifests first, so a source change does not reinstall every package.
@@ -18,7 +18,7 @@ RUN npm run build
 
 # Stage 2: Node and the files the backend runs. There is no node_modules folder here: the backend imports only node:
 # built-ins (D-15).
-FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
 # Alpine security fixes land before the Node image is rebuilt, and the release scan blocks on them (D-14).
 RUN apk upgrade --no-cache
 WORKDIR /app
